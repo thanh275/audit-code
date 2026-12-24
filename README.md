@@ -8,7 +8,7 @@ A Vietnamese Codex skill for reviewing a project and keeping evidence outside it
 
 ### Install
 
-**[Download the complete Apple Silicon ZIP](https://github.com/thanh27592/audit-code/archive/refs/tags/v1.1.0.zip)** · [Offline guide](docs/OFFLINE.md) · [Component inventory](docs/COMPONENTS.md)
+**[Download the complete Apple Silicon ZIP](https://github.com/thanh275/audit-code/archive/refs/tags/v1.1.0.zip)** · [Offline guide](docs/OFFLINE.md) · [Component inventory](docs/COMPONENTS.md)
 
 On a new Apple Silicon Mac with macOS 14+, extract the entire ZIP. In Terminal, change to the extracted folder and run the following commands. Allow 4 GB of free space. The installer checks the payloads, installs the skill and four MCP servers, and retains all source packs. It leaves your client configuration alone.
 
@@ -24,10 +24,10 @@ Use the bundled CLI directly for local inventory and reports. AI interactions re
 
 ### Python-only alternative
 
-Download the full [v1.1.0 release](https://github.com/thanh27592/audit-code/releases/tag/v1.1.0) or clone the repository. Keep the repository for MCP recovery. This macOS/Linux example installs only the skill and stops if it already exists. Use Python 3.10+ for the skill.
+Download the full [v1.1.0 release](https://github.com/thanh275/audit-code/releases/tag/v1.1.0) or clone the repository. Keep the repository for MCP recovery. This macOS/Linux example installs only the skill and stops if it already exists. Use Python 3.10+ for the skill.
 
 ```sh
-git clone https://github.com/thanh27592/audit-code.git
+git clone https://github.com/thanh275/audit-code.git
 cd audit-code
 mkdir -p "$HOME/.agents/skills"
 dest="$HOME/.agents/skills/audit-code"
@@ -78,7 +78,7 @@ Skill Codex kiểm tra dự án bằng tiếng Việt và lưu bằng chứng ng
 
 ### Cài đặt
 
-**[Tải ZIP đầy đủ cho Mac Apple Silicon](https://github.com/thanh27592/audit-code/archive/refs/tags/v1.1.0.zip)** · [Hướng dẫn offline](docs/OFFLINE.md#tiếng-việt) · [Danh mục thành phần](docs/COMPONENTS.md#tiếng-việt)
+**[Tải ZIP đầy đủ cho Mac Apple Silicon](https://github.com/thanh275/audit-code/archive/refs/tags/v1.1.0.zip)** · [Hướng dẫn offline](docs/OFFLINE.md#tiếng-việt) · [Danh mục thành phần](docs/COMPONENTS.md#tiếng-việt)
 
 Dùng macOS 14 trở lên, dành 4 GB trống. Giải nén toàn bộ, mở Terminal tại thư mục vừa giải nén rồi chạy hai lệnh sau.
 
@@ -93,7 +93,7 @@ Trình cài kiểm tra gói, cài skill, bốn máy chủ MCP và lưu 29 gói n
 
 ### Cài riêng skill khi đã có Python
 
-Tải trọn [bản v1.1.0](https://github.com/thanh27592/audit-code/releases/tag/v1.1.0) hoặc dùng khối lệnh cài đặt ở [phần Python](#python-only-alternative). Nếu tải ZIP, giải nén rồi chạy từ dòng `mkdir -p` tại thư mục gốc. Lệnh dành cho macOS/Linux, cần Python 3.10+ và dừng nếu thư mục skill đã tồn tại. Giữ cả repo để khôi phục MCP.
+Tải trọn [bản v1.1.0](https://github.com/thanh275/audit-code/releases/tag/v1.1.0) hoặc dùng khối lệnh cài đặt ở [phần Python](#python-only-alternative). Nếu tải ZIP, giải nén rồi chạy từ dòng `mkdir -p` tại thư mục gốc. Lệnh dành cho macOS/Linux, cần Python 3.10+ và dừng nếu thư mục skill đã tồn tại. Giữ cả repo để khôi phục MCP.
 
 Mở phiên Codex mới và gọi `Dùng $audit-code kiểm tra /đường/dẫn/tuyệt/đối`. Chọn một đáp án mỗi hàng.
 

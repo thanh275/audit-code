@@ -4,7 +4,7 @@
 
 ## Install from one ZIP
 
-1. Download [v1.1.0](https://github.com/thanh27592/audit-code/archive/refs/tags/v1.1.0.zip) on a connected device. Transfer the whole ZIP to the Mac. Keep the original for recovery. A copy of the skill folder alone lacks the runtime.
+1. Download [v1.1.0](https://github.com/thanh275/audit-code/archive/refs/tags/v1.1.0.zip) on a connected device. Transfer the whole ZIP to the Mac. Keep the original for recovery. A copy of the skill folder alone lacks the runtime.
 2. Use an Apple Silicon Mac in native mode with macOS 14+ and at least 4 GB free. Extract the ZIP and open Terminal in the folder containing install-mac.sh. Verify that you trust the release. The installer checks SHA-256 against the included manifests. The package has no Apple Developer ID notarization. If blocked by local policy, stop and follow your administrator's guidance.
 3. Run the commands below as the current user. Installation uses system shell tools, bundled Python and Node, without Homebrew, Xcode, npm, pip, git, uv or an upstream clone. Existing installation paths stop the process. Keep any older installation separate. For a machine already using audit-code, try a separate macOS user first.
 
@@ -62,7 +62,7 @@ Run `/bin/sh tests/verify-mac.sh` from the repository for a disposable test. The
 
 ### Cài bằng một ZIP
 
-1. Tải [ZIP v1.1.0](https://github.com/thanh27592/audit-code/archive/refs/tags/v1.1.0.zip) trên thiết bị có mạng rồi chuyển nguyên ZIP sang Mac Apple Silicon, macOS 14 trở lên. Dành tối thiểu 4 GB trống. Giữ ZIP để phục hồi. Nếu nhờ AI, yêu cầu tải cả ZIP, đọc hướng dẫn này và cài bằng install-mac.sh.
+1. Tải [ZIP v1.1.0](https://github.com/thanh275/audit-code/archive/refs/tags/v1.1.0.zip) trên thiết bị có mạng rồi chuyển nguyên ZIP sang Mac Apple Silicon, macOS 14 trở lên. Dành tối thiểu 4 GB trống. Giữ ZIP để phục hồi. Nếu nhờ AI, yêu cầu tải cả ZIP, đọc hướng dẫn này và cài bằng install-mac.sh.
 2. Giải nén, mở Terminal ở thư mục chứa install-mac.sh rồi chạy [khối lệnh cài đặt](#install-from-one-zip). Dùng tài khoản thường, Terminal chạy native. Không cần Homebrew, Xcode, npm, pip, git, uv hoặc clone repo bên ngoài. Bộ cài so SHA-256 với danh mục đi kèm. Xác minh nguồn tải trước khi chạy. Gói chưa được Apple công chứng bằng Developer ID. Nếu macOS chặn, dừng và làm theo hướng dẫn quản trị máy.
 3. Bộ cài dừng nếu đã có bản cũ. Có thể thử bằng tài khoản macOS khác. Skill nằm ở `~/.agents/skills/audit-code`. Giữ nguyên thư mục `~/.local/share/audit-code/1.1.0` chứa bộ chạy, trạng thái riêng, skill, mẫu mcp.toml và kho nguồn. Codebase Memory dùng socket ở `~/.ac-ipc-110`. Bộ cài không tự đăng ký dịch vụ, chỉnh hồ sơ shell, cài hook hay thay MCP đang chạy.
 4. Chạy [ví dụ với dữ liệu giả](#local-example) trong cùng cửa sổ Terminal. CLI kiểm kê và xuất báo cáo khi không có AI. 24 mục giữ NOT_RUN cho tới khi có bằng chứng. Trò chuyện cần ứng dụng và mô hình. Codex dùng dịch vụ đám mây cần kết nối riêng. Muốn AI hoàn toàn ngoại tuyến cần có sẵn ứng dụng cùng mô hình cục bộ.
