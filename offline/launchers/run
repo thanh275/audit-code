@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+umask 077
+root=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd -P)
+r="$root/runtime"
+export PATH="$root/bin:$r/bin:$r/js/node_modules/.bin:$r/python/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export NODE_PATH="$r/js/node_modules" SYFT_CHECK_FOR_APP_UPDATE=false
+export UV_OFFLINE=1 PIP_NO_INDEX=1 npm_config_offline=true PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+export CHROME_PATH="$root/browser/chrome-mac/Chromium.app/Contents/MacOS/Chromium"
+unset NODE_OPTIONS PYTHONPATH PYTHONHOME
+case "${0##*/}" in
+    audit-code) export AUDIT_CODE_BUNDLED=1; exec "$r/python/bin/python3" -I -B "$root/skill/scripts/audit.py" "$@" ;;
+    codebase-memory-mcp)
+        export CBM_CACHE_DIR="$root/state/graph" CBM_RUNTIME_DIR="$HOME/.ac-ipc-110"
+        if [ ! -d "$CBM_RUNTIME_DIR" ]; then mkdir -m 700 "$CBM_RUNTIME_DIR"; fi
+        [ ! -L "$CBM_RUNTIME_DIR" ] || exit 1
+        exec "$r/bin/codebase-memory-mcp" "$@" ;;
+    serena)
+        export SERENA_HOME="$root/state/serena"
+        exec "$r/python/bin/python3" -I -B "$root/bin/serena_main.py" "$@" ;;
+    context-mode)
+        export HOME="$root/state/context"
+        exec "$r/bin/node" "$root/extra/node_modules/context-mode/server.mjs" --agent codex "$@" ;;
+    playwright-mcp)
+        exec "$r/bin/node" "$root/extra/node_modules/@playwright/mcp/cli.js" --isolated --headless --sandbox --executable-path "$CHROME_PATH" --output-dir "$root/state/browser" "$@" ;;
+    node|ast-grep|tree-sitter|rg|gitleaks|syft|lychee|deslop-please)
+        exec "$r/bin/${0##*/}" "$@" ;;
+    jscpd|knip|depcruise|playwright|lighthouse|tsc|pyright|pyright-langserver|typescript-language-server)
+        exec "$r/js/node_modules/.bin/${0##*/}" "$@" ;;
+    *) echo "Use the installed commands in bin/" >&2; exit 2 ;;
+esac

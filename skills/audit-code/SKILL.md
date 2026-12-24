@@ -3,7 +3,7 @@ name: audit-code
 description: Kiểm tra mã nguồn, giao diện, tính năng, độ bao phủ và đề xuất dọn dẹp. Chỉ khi người dùng gọi audit-code.
 ---
 
-# audit-code · 1.0
+# audit-code · 1.1
 
 Chỉ bắt đầu khi người dùng gọi đích danh audit-code. Dừng nếu chỉ được nạp tự động. Không tạo lịch, hook, dịch vụ hay theo dõi nền.
 
@@ -15,6 +15,10 @@ Trước khi kiểm tra dự án, hỏi cùng lúc và chờ trả lời. Không
 2. **Bạn muốn kiểm tra sâu đến đâu?** A đọc mã nguồn, không chạy dự án. B thêm build và thử hành vi trong môi trường thử. C thêm đối chiếu yêu cầu đã duyệt với mã và hành vi thực tế.
 
 Ví dụ trả lời `1B 2C`. Nếu thiếu một lựa chọn chỉ hỏi phần còn thiếu. Tiếp tục cùng lượt bằng checkpoint đã đối chiếu thì giữ hai lựa chọn, trừ khi chủ dự án đổi ý.
+
+## Máy Mac đã cài bộ offline
+
+Nếu có bản cài bằng install-mac.sh, đặt `CLI="$HOME/.local/share/audit-code/1.1.0/bin/audit-code"`. Dùng `"$CLI"` thay cho toàn bộ tiền tố `python3 -I -B "$SKILL/scripts/audit.py"` ở mọi bước bên dưới và trong tài liệu tham chiếu. Dùng các lệnh trong cùng thư mục bin. Không tải thêm gói, trình duyệt, SDK hay máy chủ ngôn ngữ. Nếu thiếu đầu vào, ghi BLOCKED hoặc NOT_RUN và tiếp tục phần độc lập. Chỉ dùng MCP khi ứng dụng khách đã được cấu hình và quyền của dự án cho phép.
 
 ## Thực hiện
 

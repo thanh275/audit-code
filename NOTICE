@@ -15,3 +15,13 @@ Commit identities and original repositories are in vendor/sources.json.
 
 Giấy phép Apache 2.0 áp dụng cho phần tự viết. Mã nguồn hai MCP được
 đóng gói riêng và giữ nguyên giấy phép cùng thông báo của từng thành phần.
+
+Version 1.1.0 aggregates separately licensed software. Keep these notices
+and the licenses bundled in the source and runtime archives. See docs/COMPONENTS.md.
+Chromium copyright The Chromium Authors. See licenses/Chromium/LICENSE and
+chrome://credits in the bundled browser. Context Mode is distributed under
+Elastic License 2.0. Its terms, including restrictions on hosted services,
+remain applicable. The original code license does not override those terms.
+
+Bản 1.1.0 giữ giấy phép riêng của từng thành phần. Giữ kèm các thông báo
+trong gói nguồn và bộ chạy. Xem docs/COMPONENTS.md và licenses/Chromium/.

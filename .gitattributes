@@ -2,3 +2,6 @@ vendor/*.gz binary
 vendor/*.part* binary
 licenses/** -text -diff
 *.png binary
+
+offline/macos-arm64/*.part* binary
+offline/macos-arm64/*.gz binary

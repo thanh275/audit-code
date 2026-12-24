@@ -30,5 +30,549 @@
         "sha256": "ec6cc19db19e5bbabcc67e12d6a3d08465fa7632e53642085acd3c35b8da94a4"
       }
     ]
+  },
+  "Maestro": {
+    "repo": "mobile-dev-inc/Maestro",
+    "version": "cli-2.14.0",
+    "commit": "7c7f4bc7affc80020b6fa14389fe23415c7530da",
+    "entries": 691,
+    "upstream": "https://github.com/mobile-dev-inc/Maestro/tree/7c7f4bc7affc80020b6fa14389fe23415c7530da",
+    "prefix": "Maestro",
+    "excluded": {
+      "media": 7,
+      "private-type": 1,
+      "test-data": 868
+    },
+    "links": {
+      "CLAUDE.md": "AGENTS.md"
+    },
+    "sha256": "2fe313b02ca4e0d1c52cb3e9b6162f4ceafee9aaba79e3ec2d739b259d13f14f",
+    "parts": [
+      {
+        "file": "Maestro.tar.gz",
+        "sha256": "2fe313b02ca4e0d1c52cb3e9b6162f4ceafee9aaba79e3ec2d739b259d13f14f"
+      }
+    ]
+  },
+  "TypeScript": {
+    "repo": "microsoft/TypeScript",
+    "version": "v5.9.3",
+    "commit": "c63de15a992d37f0d6cec03ac7631872838602cb",
+    "entries": 968,
+    "upstream": "https://github.com/microsoft/TypeScript/tree/c63de15a992d37f0d6cec03ac7631872838602cb",
+    "prefix": "TypeScript",
+    "excluded": {
+      "test-data": 73506
+    },
+    "sha256": "b9bac6e942de209075f9f89d63d35bc2435d23447a834b4ab4a11fb2b509f204",
+    "parts": [
+      {
+        "file": "TypeScript.tar.gz",
+        "sha256": "b9bac6e942de209075f9f89d63d35bc2435d23447a834b4ab4a11fb2b509f204"
+      }
+    ]
+  },
+  "ast-grep": {
+    "repo": "ast-grep/ast-grep",
+    "version": "0.51.3",
+    "commit": "22d84c44939dd93a128d2b29fd860563d86d4d92",
+    "entries": 300,
+    "upstream": "https://github.com/ast-grep/ast-grep/tree/22d84c44939dd93a128d2b29fd860563d86d4d92",
+    "prefix": "ast-grep",
+    "excluded": {
+      "test-data": 35
+    },
+    "sha256": "8f2218f7460dbd667ea50d75e4c0881d1d7e62366604cfd0231f72474254ec14",
+    "parts": [
+      {
+        "file": "ast-grep.tar.gz",
+        "sha256": "8f2218f7460dbd667ea50d75e4c0881d1d7e62366604cfd0231f72474254ec14"
+      }
+    ]
+  },
+  "axe-core": {
+    "repo": "dequelabs/axe-core",
+    "version": "v4.14.1",
+    "commit": "c3f48c6357ceafa6677492091adbf89a72cad527",
+    "entries": 920,
+    "upstream": "https://github.com/dequelabs/axe-core/tree/c3f48c6357ceafa6677492091adbf89a72cad527",
+    "prefix": "axe-core",
+    "excluded": {
+      "test-data": 1149
+    },
+    "sha256": "8e1e766b4aad51f1349457b9923fc59a7566ea11070de327b39f81d2935dd382",
+    "parts": [
+      {
+        "file": "axe-core.tar.gz",
+        "sha256": "8e1e766b4aad51f1349457b9923fc59a7566ea11070de327b39f81d2935dd382"
+      }
+    ]
+  },
+  "axe-core-npm": {
+    "repo": "dequelabs/axe-core-npm",
+    "version": "npm:@axe-core/playwright@4.14.1",
+    "commit": "722c21c130c574ad0aa52b27dc8eef12f03c89cd",
+    "entries": 155,
+    "upstream": "https://github.com/dequelabs/axe-core-npm/tree/722c21c130c574ad0aa52b27dc8eef12f03c89cd",
+    "prefix": "axe-core-npm",
+    "excluded": {
+      "test-data": 50
+    },
+    "sha256": "5e3a990b13548ac9890bf1da261654f53c9ff2539e5cf008872ce02f1031d07b",
+    "parts": [
+      {
+        "file": "axe-core-npm.tar.gz",
+        "sha256": "5e3a990b13548ac9890bf1da261654f53c9ff2539e5cf008872ce02f1031d07b"
+      }
+    ]
+  },
+  "clamav": {
+    "repo": "Cisco-Talos/clamav",
+    "version": "clamav-1.5.5",
+    "commit": "fef3d620025bbf4342535157fe553bd37c5fa801",
+    "entries": 947,
+    "upstream": "https://github.com/Cisco-Talos/clamav/tree/fef3d620025bbf4342535157fe553bd37c5fa801",
+    "prefix": "clamav",
+    "excluded": {
+      "private-type": 4,
+      "test-data": 486,
+      "prebuilt": -2
+    },
+    "sha256": "bc5c9e83cbd27c8aa168ca76a3570ab177bfdc82e6153d3491915fe36332c714",
+    "parts": [
+      {
+        "file": "clamav.tar.gz",
+        "sha256": "bc5c9e83cbd27c8aa168ca76a3570ab177bfdc82e6153d3491915fe36332c714"
+      }
+    ]
+  },
+  "context-mode": {
+    "repo": "mksglu/context-mode",
+    "commit": "593777aeab0e5330e4ca127a29ab5fb0fd3e5347",
+    "version": "2.2.7",
+    "entries": 347,
+    "upstream": "https://github.com/mksglu/context-mode/tree/593777aeab0e5330e4ca127a29ab5fb0fd3e5347",
+    "prefix": "context-mode",
+    "excluded": {
+      "test-data": 501,
+      "private-type": 3,
+      "media": 29
+    },
+    "sha256": "77036a2185e87ac2c7d172d5ca99f18d086388d4a3a2659f65a3f73f54891b24",
+    "parts": [
+      {
+        "file": "context-mode.tar.gz",
+        "sha256": "77036a2185e87ac2c7d172d5ca99f18d086388d4a3a2659f65a3f73f54891b24"
+      }
+    ]
+  },
+  "dependency-cruiser": {
+    "repo": "sverweij/dependency-cruiser",
+    "version": "npm:dependency-cruiser@18.9.1",
+    "commit": "2f8e02254ea961cbca47c75759738604d0e09438",
+    "entries": 478,
+    "upstream": "https://github.com/sverweij/dependency-cruiser/tree/2f8e02254ea961cbca47c75759738604d0e09438",
+    "prefix": "dependency-cruiser",
+    "excluded": {
+      "media": 30,
+      "test-data": 1318,
+      "links": 11,
+      "private-type": 2
+    },
+    "sha256": "62c46ad087aaa3bc4b50438381c6185d4084d21b172a793ada15570431bad6dd",
+    "parts": [
+      {
+        "file": "dependency-cruiser.tar.gz",
+        "sha256": "62c46ad087aaa3bc4b50438381c6185d4084d21b172a793ada15570431bad6dd"
+      }
+    ]
+  },
+  "deslop-please": {
+    "repo": "deterministic-machines/deslop-please",
+    "version": "v0.3.0",
+    "commit": "a2945f2f1b6414fd4e32accdaa9fa232b7be67a4",
+    "entries": 132,
+    "upstream": "https://github.com/deterministic-machines/deslop-please/tree/a2945f2f1b6414fd4e32accdaa9fa232b7be67a4",
+    "prefix": "deslop-please",
+    "excluded": {
+      "test-data": 267
+    },
+    "sha256": "156933882a8b8cc2d96c8a675ff4d17e962f984911998c6682cf00f08663194b",
+    "parts": [
+      {
+        "file": "deslop-please.tar.gz",
+        "sha256": "156933882a8b8cc2d96c8a675ff4d17e962f984911998c6682cf00f08663194b"
+      }
+    ]
+  },
+  "gitleaks": {
+    "repo": "gitleaks/gitleaks",
+    "version": "v8.30.1",
+    "commit": "83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+    "entries": 217,
+    "upstream": "https://github.com/gitleaks/gitleaks/tree/83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+    "prefix": "gitleaks",
+    "excluded": {
+      "test-data": 232,
+      "links": 1,
+      "private-type": 1
+    },
+    "sha256": "b77b473ab638e872f49b5195dacd824347a1b6d0a48ef370b301e86f52479922",
+    "parts": [
+      {
+        "file": "gitleaks.tar.gz",
+        "sha256": "b77b473ab638e872f49b5195dacd824347a1b6d0a48ef370b301e86f52479922"
+      }
+    ]
+  },
+  "jscpd": {
+    "repo": "kucherenko/jscpd",
+    "version": "npm:jscpd@5.4.4",
+    "commit": "e4d519b77fd3eac54a0167cf908c0afa317b85d7",
+    "entries": 266,
+    "upstream": "https://github.com/kucherenko/jscpd/tree/e4d519b77fd3eac54a0167cf908c0afa317b85d7",
+    "prefix": "jscpd",
+    "excluded": {
+      "media": 3,
+      "test-data": 911,
+      "links": 2,
+      "private-type": 2
+    },
+    "sha256": "bc242eb71d5bb4d57ee19a6ffebcdb8f15ea25a271f7dccc9ed84588c249825e",
+    "parts": [
+      {
+        "file": "jscpd.tar.gz",
+        "sha256": "bc242eb71d5bb4d57ee19a6ffebcdb8f15ea25a271f7dccc9ed84588c249825e"
+      }
+    ]
+  },
+  "knip": {
+    "repo": "webpro-nl/knip",
+    "version": "knip@6.58.0",
+    "commit": "868d38ae4dc27e035e0ac01f3c25160d44f887b0",
+    "entries": 1029,
+    "upstream": "https://github.com/webpro-nl/knip/tree/868d38ae4dc27e035e0ac01f3c25160d44f887b0",
+    "prefix": "knip",
+    "excluded": {
+      "media": 9,
+      "test-data": 9402,
+      "private-type": 7,
+      "links": 44
+    },
+    "links": {
+      "README.md": "packages/knip/README.md",
+      "packages/create-config/LICENSE": "../../LICENSE",
+      "packages/globster/LICENSE": "../../LICENSE",
+      "packages/knip/LICENSE": "../../LICENSE",
+      "packages/language-server/LICENSE": "../../LICENSE",
+      "packages/mcp-server/LICENSE": "../../LICENSE",
+      "packages/vscode-knip/LICENSE": "../../LICENSE",
+      "templates/demo/monorepo/node_modules/@monorepo/client": "../../packages/client",
+      "templates/demo/monorepo/node_modules/@monorepo/server": "../../packages/server",
+      "templates/demo/monorepo/node_modules/@monorepo/shared": "../../packages/shared",
+      "templates/issue-reproduction/monorepo/node_modules/@monorepo/client": "../../packages/client",
+      "templates/issue-reproduction/monorepo/node_modules/@monorepo/lib": "../../packages/lib",
+      "templates/language-server-client/node_modules/@knip-ls/client": "../../packages/client",
+      "templates/language-server-client/node_modules/@knip-ls/server": "../../packages/server",
+      "templates/language-server-client/node_modules/@knip-ls/shared": "../../packages/shared"
+    },
+    "sha256": "73a37aeb1154e59ae571a5452d9515027f8b578de76f6942e5a771c57b368220",
+    "parts": [
+      {
+        "file": "knip.tar.gz",
+        "sha256": "73a37aeb1154e59ae571a5452d9515027f8b578de76f6942e5a771c57b368220"
+      }
+    ]
+  },
+  "lighthouse": {
+    "repo": "GoogleChrome/lighthouse",
+    "version": "npm:lighthouse@13.9.1",
+    "commit": "a6af78fa879885587475882d2edf82eee641e5dc",
+    "entries": 765,
+    "upstream": "https://github.com/GoogleChrome/lighthouse/tree/a6af78fa879885587475882d2edf82eee641e5dc",
+    "prefix": "lighthouse",
+    "excluded": {
+      "media": 14,
+      "test-data": 709,
+      "online-viewer-and-fixtures": 26
+    },
+    "sha256": "86aafee4d9fe233c767391569928f421f5bf320f70aae7a51caccdf33bbc7175",
+    "parts": [
+      {
+        "file": "lighthouse.tar.gz",
+        "sha256": "86aafee4d9fe233c767391569928f421f5bf320f70aae7a51caccdf33bbc7175"
+      }
+    ]
+  },
+  "lychee": {
+    "repo": "lycheeverse/lychee",
+    "version": "lychee-v0.24.2",
+    "commit": "2bba271688c1abb1503097a064e6c3bc1d1b6a9b",
+    "entries": 218,
+    "upstream": "https://github.com/lycheeverse/lychee/tree/2bba271688c1abb1503097a064e6c3bc1d1b6a9b",
+    "prefix": "lychee",
+    "excluded": {
+      "media": 2,
+      "test-data": 147,
+      "credential-example": 1
+    },
+    "sha256": "3fb484b5ee85d87d0e3be80436a17d5a65763e72498353260733555886e29427",
+    "parts": [
+      {
+        "file": "lychee.tar.gz",
+        "sha256": "3fb484b5ee85d87d0e3be80436a17d5a65763e72498353260733555886e29427"
+      }
+    ]
+  },
+  "malcontent": {
+    "repo": "chainguard-dev/malcontent",
+    "version": "v1.28.5",
+    "commit": "ff7e4fa944291892839274a4dbc7f38641646cd8",
+    "entries": 2720,
+    "upstream": "https://github.com/chainguard-dev/malcontent/tree/ff7e4fa944291892839274a4dbc7f38641646cd8",
+    "prefix": "malcontent",
+    "excluded": {
+      "test-data": 690,
+      "media": 4,
+      "unverified-terms": 28
+    },
+    "sha256": "d707b6cc80c39089fdc5dbf164b474780bc0f080c24158a08c2c8da6c2538a78",
+    "parts": [
+      {
+        "file": "malcontent.tar.gz",
+        "sha256": "d707b6cc80c39089fdc5dbf164b474780bc0f080c24158a08c2c8da6c2538a78"
+      }
+    ]
+  },
+  "megalinter": {
+    "repo": "oxsecurity/megalinter",
+    "version": "v10.2.0",
+    "commit": "f2fe8c1cba37091848df3e524066c8c23ef353ed",
+    "entries": 1460,
+    "upstream": "https://github.com/oxsecurity/megalinter/tree/f2fe8c1cba37091848df3e524066c8c23ef353ed",
+    "prefix": "megalinter",
+    "excluded": {
+      "test-data": 1285,
+      "media": 206
+    },
+    "sha256": "315a37e631e868b34f098032a3a519d67df3cdb680769a861b1d552f021a2740",
+    "parts": [
+      {
+        "file": "megalinter.tar.gz",
+        "sha256": "315a37e631e868b34f098032a3a519d67df3cdb680769a861b1d552f021a2740"
+      }
+    ]
+  },
+  "pact-js": {
+    "repo": "pact-foundation/pact-js",
+    "version": "v17.1.6",
+    "commit": "404b07dc8df23b6daaa8c5ec0949ad978ff0f5b0",
+    "entries": 245,
+    "upstream": "https://github.com/pact-foundation/pact-js/tree/404b07dc8df23b6daaa8c5ec0949ad978ff0f5b0",
+    "prefix": "pact-js",
+    "excluded": {
+      "media": 5,
+      "test-data": 92
+    },
+    "sha256": "625258773c223746ce276c0568e57a110eed6ea1d32400841acfafef62d6b4ac",
+    "parts": [
+      {
+        "file": "pact-js.tar.gz",
+        "sha256": "625258773c223746ce276c0568e57a110eed6ea1d32400841acfafef62d6b4ac"
+      }
+    ]
+  },
+  "playwright": {
+    "repo": "microsoft/playwright",
+    "version": "npm:playwright@1.66.1",
+    "commit": "4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd",
+    "entries": 1587,
+    "upstream": "https://github.com/microsoft/playwright/tree/4222ebe7f99e30789ee65f29b14ac9f29f7ff9bd",
+    "prefix": "playwright",
+    "excluded": {
+      "media": 54,
+      "test-data": 1516,
+      "private-type": 19
+    },
+    "sha256": "9af0639015cd2101e15a9266cd44997e6675eaec61326858e245468736cb0292",
+    "parts": [
+      {
+        "file": "playwright.tar.gz",
+        "sha256": "9af0639015cd2101e15a9266cd44997e6675eaec61326858e245468736cb0292"
+      }
+    ]
+  },
+  "playwright-engine": {
+    "repo": "microsoft/playwright",
+    "commit": "8124fc39233c4c349b9dbebd4abc4103738eae81",
+    "version": "1.66.0-alpha-2026-11-18",
+    "entries": 1568,
+    "upstream": "https://github.com/microsoft/playwright/tree/8124fc39233c4c349b9dbebd4abc4103738eae81",
+    "prefix": "playwright-engine",
+    "excluded": {
+      "media": 54,
+      "test-data": 1508,
+      "private-type": 19
+    },
+    "sha256": "b1af8107da26aefc20d3c8f40210cdb0dc114d657b4dfded3ae92fd427be762b",
+    "parts": [
+      {
+        "file": "playwright-engine.tar.gz",
+        "sha256": "b1af8107da26aefc20d3c8f40210cdb0dc114d657b4dfded3ae92fd427be762b"
+      }
+    ]
+  },
+  "playwright-mcp": {
+    "repo": "microsoft/playwright-mcp",
+    "commit": "2337aff0213d28db41d3e3daf48cee19b3d0bd82",
+    "version": "0.0.86",
+    "entries": 34,
+    "upstream": "https://github.com/microsoft/playwright-mcp/tree/2337aff0213d28db41d3e3daf48cee19b3d0bd82",
+    "prefix": "playwright-mcp",
+    "excluded": {
+      "test-data": 8,
+      "private-type": 2
+    },
+    "sha256": "4af0ec07e6143a16e9951621525b8c0db2c698dfb13f71843316eb1bbedef12a",
+    "parts": [
+      {
+        "file": "playwright-mcp.tar.gz",
+        "sha256": "4af0ec07e6143a16e9951621525b8c0db2c698dfb13f71843316eb1bbedef12a"
+      }
+    ]
+  },
+  "pyright": {
+    "repo": "microsoft/pyright",
+    "version": "1.1.403",
+    "commit": "3469b5b7ab0288e117a7b45deb6d9a2f9785ae4b",
+    "entries": 5042,
+    "upstream": "https://github.com/microsoft/pyright/tree/3469b5b7ab0288e117a7b45deb6d9a2f9785ae4b",
+    "prefix": "pyright",
+    "excluded": {
+      "media": 4,
+      "test-data": 1655
+    },
+    "sha256": "13730f115aeded941fb7095062315a43ac58fd7e2808ddfa09bd8038a684731e",
+    "parts": [
+      {
+        "file": "pyright.tar.gz",
+        "sha256": "13730f115aeded941fb7095062315a43ac58fd7e2808ddfa09bd8038a684731e"
+      }
+    ]
+  },
+  "ripgrep": {
+    "repo": "BurntSushi/ripgrep",
+    "version": "15.0.0",
+    "commit": "3a612f88b805e14aef45bfa43e25a54abc6297fc",
+    "entries": 164,
+    "upstream": "https://github.com/BurntSushi/ripgrep/tree/3a612f88b805e14aef45bfa43e25a54abc6297fc",
+    "prefix": "ripgrep",
+    "excluded": {
+      "test-data": 56
+    },
+    "links": {
+      "HomebrewFormula": "pkg/brew"
+    },
+    "sha256": "17343b578b4b8c81e7a2d5dd77de38ae7c82d85e394978dd2835f83e51bbd49d",
+    "parts": [
+      {
+        "file": "ripgrep.tar.gz",
+        "sha256": "17343b578b4b8c81e7a2d5dd77de38ae7c82d85e394978dd2835f83e51bbd49d"
+      }
+    ]
+  },
+  "superpowers": {
+    "repo": "obra/superpowers",
+    "version": "v7.0.2",
+    "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+    "entries": 155,
+    "upstream": "https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7",
+    "prefix": "superpowers",
+    "excluded": {
+      "media": 2,
+      "test-data": 79
+    },
+    "sha256": "00932a7a456b8ce69567d7716f6f6a0f836cee7853701129919c9346922d9ae7",
+    "parts": [
+      {
+        "file": "superpowers.tar.gz",
+        "sha256": "00932a7a456b8ce69567d7716f6f6a0f836cee7853701129919c9346922d9ae7"
+      }
+    ]
+  },
+  "swift-snapshot-testing": {
+    "repo": "pointfreeco/swift-snapshot-testing",
+    "version": "1.19.7",
+    "commit": "1488390b0735e726564b948bf08b384398bdab5c",
+    "entries": 71,
+    "upstream": "https://github.com/pointfreeco/swift-snapshot-testing/tree/1488390b0735e726564b948bf08b384398bdab5c",
+    "prefix": "swift-snapshot-testing",
+    "excluded": {
+      "test-data": 249
+    },
+    "sha256": "c0f22b60927efbc61fabf547490187530e69327cf5ad65d43348af934be38661",
+    "parts": [
+      {
+        "file": "swift-snapshot-testing.tar.gz",
+        "sha256": "c0f22b60927efbc61fabf547490187530e69327cf5ad65d43348af934be38661"
+      }
+    ]
+  },
+  "syft": {
+    "repo": "anchore/syft",
+    "version": "v1.58.0",
+    "commit": "0849d9ac0695f61ecbfa508ae7371db90d35ddea",
+    "entries": 1016,
+    "upstream": "https://github.com/anchore/syft/tree/0849d9ac0695f61ecbfa508ae7371db90d35ddea",
+    "prefix": "syft",
+    "excluded": {
+      "test-data": 2134,
+      "links": 59,
+      "private-type": 2
+    },
+    "sha256": "3bbd46e422fa15658fb5d5809ecc045a3f45803168f780ea70f51467dacc1660",
+    "parts": [
+      {
+        "file": "syft.tar.gz",
+        "sha256": "3bbd46e422fa15658fb5d5809ecc045a3f45803168f780ea70f51467dacc1660"
+      }
+    ]
+  },
+  "tree-sitter": {
+    "repo": "tree-sitter/tree-sitter",
+    "version": "v0.27.2",
+    "commit": "3fb7be49145acfb07e33b61ed5689e2b6771b2e9",
+    "entries": 398,
+    "upstream": "https://github.com/tree-sitter/tree-sitter/tree/3fb7be49145acfb07e33b61ed5689e2b6771b2e9",
+    "prefix": "tree-sitter",
+    "excluded": {
+      "test-data": 232,
+      "media": 4
+    },
+    "sha256": "ef177673b4f958663523e992cf9b8f52a6dfe50fd0ed011ffc4b34048b7ae7c5",
+    "parts": [
+      {
+        "file": "tree-sitter.tar.gz",
+        "sha256": "ef177673b4f958663523e992cf9b8f52a6dfe50fd0ed011ffc4b34048b7ae7c5"
+      }
+    ]
+  },
+  "typescript-language-server": {
+    "repo": "typescript-language-server/typescript-language-server",
+    "version": "v5.1.3",
+    "commit": "b999e07c8e6bcca53bf1610d3722d2913f515a62",
+    "entries": 138,
+    "upstream": "https://github.com/typescript-language-server/typescript-language-server/tree/b999e07c8e6bcca53bf1610d3722d2913f515a62",
+    "prefix": "typescript-language-server",
+    "excluded": {
+      "test-data": 7
+    },
+    "sha256": "ea54c701ad1410bce4b3875c09db284b88cf9ee7801649fbbb7a7dfa1cd43625",
+    "parts": [
+      {
+        "file": "typescript-language-server.tar.gz",
+        "sha256": "ea54c701ad1410bce4b3875c09db284b88cf9ee7801649fbbb7a7dfa1cd43625"
+      }
+    ]
   }
 }

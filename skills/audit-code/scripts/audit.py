@@ -1,4 +1,4 @@
-"""audit-code 1.0. No project commands, destructive operations or network."""
+"""audit-code 1.1. No project commands, destructive operations or network."""
 
 from pathlib import Path
 from datetime import datetime, timezone
@@ -28,6 +28,9 @@ def tools():
         Path.home() / "Desktop/AI_DEV_HARNESS/.local/bin",
     ]
     names = "codebase-memory-mcp serena ast-grep tree-sitter deslop-please gitleaks shellcheck syft lychee jscpd knip depcruise playwright lighthouse maestro clamscan malcontent xcodebuild adb docker".split()
+    if os.environ.get("AUDIT_CODE_BUNDLED") == "1":
+        paths = []
+        names.extend("context-mode playwright-mcp node rg tsc pyright pyright-langserver typescript-language-server".split())
     return {
         n: shutil.which(
             n, path=os.pathsep.join([*map(str, paths), os.getenv("PATH", "")])
@@ -93,7 +96,7 @@ def start(a):
     for d in ("state", "maps", "evidence"):
         (run / d).mkdir()
     state = {
-        "version": "1.0",
+        "version": "1.1",
         "root": str(root),
         "choice": a.choice,
         "policy": rules,

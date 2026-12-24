@@ -1,4 +1,4 @@
-"""Restore pinned MCP sources without fetching repositories. Python 3.12+."""
+"""Restore pinned audit-code sources without fetching repositories. Python 3.12+."""
 import argparse
 import hashlib
 import json
@@ -33,11 +33,22 @@ def restore(name, spec, dest):
             stream.seek(0)
             with tarfile.open(fileobj=stream, mode="r:*") as archive:
                 members = archive.getmembers()
+                prefix = spec["prefix"]
+                if prefix != Path(prefix).name or prefix in ("", ".", ".."):
+                    raise ValueError("Invalid root")
+                if sum(m.isfile() or m.issym() for m in members) != spec["entries"]:
+                    raise ValueError(f"Unexpected file count: {name}")
                 for m in members:
+                    if ".." in Path(m.name).parts:
+                        raise ValueError("Unexpected traversal")
                     if not m.name.startswith(spec["prefix"] + "/") and m.name != spec["prefix"]:
                         raise ValueError("Unexpected archive root")
                     if m.isdir() or m.isfile():
                         continue
+                    if m.issym() and spec.get("links", {}).get(m.name[len(prefix)+1:]) == m.linkname:
+                        target = (dest / m.name).parent / m.linkname
+                        if target.resolve().is_relative_to(dest / prefix):
+                            continue
                     if not (name == "codebase-memory-mcp" and m.issym()
                             and m.name == spec["prefix"] + "/Formula"
                             and m.linkname == "pkg/homebrew/Formula"):
@@ -52,10 +63,12 @@ def restore(name, spec, dest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, help="New directory to create. Omit to verify only.")
-    parser.add_argument("--only", choices=["serena", "codebase-memory-mcp"])
-    args = parser.parse_args()
     manifest = json.loads((VENDOR / "sources.json").read_text(encoding="utf-8"))
-    names = [args.only] if args.only else ["serena", "codebase-memory-mcp"]
+    if any(Path(n).name != n or n in ("", ".", "..") for n in manifest):
+        parser.error("Invalid component name")
+    parser.add_argument("--only", choices=sorted(manifest))
+    args = parser.parse_args()
+    names = [args.only] if args.only else list(manifest)
     if not args.out:
         for name in names:
             restore(name, manifest[name], None)

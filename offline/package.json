@@ -1,0 +1,1 @@
+{"name":"audit-code-tools","version":"1.0.0","private":true,"dependencies":{"@axe-core/playwright":"4.14.1","@playwright/test":"1.66.1","@vscode/ripgrep-darwin-arm64":"1.18.0","axe-core":"4.14.1","dependency-cruiser":"18.9.1","jscpd":"5.4.4","knip":"6.58.0","lighthouse":"13.9.1","pyright":"1.1.403","typescript":"5.9.3","typescript-language-server":"5.1.3"}}

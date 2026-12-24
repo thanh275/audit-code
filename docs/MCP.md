@@ -2,7 +2,7 @@
 
 [Tiếng Việt](#tiếng-việt) · [README](../README.md)
 
-The skill works with Python alone. These two optional MCP servers add a code graph and language-aware symbol navigation. Playwright Test, deslop-please, ast-grep, Gitleaks and other commands in [tool selection](../skills/audit-code/references/tools.md) are separate tools. They are not MCP dependencies of this skill. The original workstation paths are optional discovery locations. Put installed commands on PATH before starting Codex.
+For the four prebuilt servers use [offline installation](OFFLINE.md). This guide covers rebuilding the original pair. These two optional MCP servers add a code graph and language-aware symbol navigation. Playwright Test, deslop-please, ast-grep, Gitleaks and other commands in [tool selection](../skills/audit-code/references/tools.md) are separate tools. They are not MCP dependencies of this skill. The original workstation paths are optional discovery locations. Put installed commands on PATH before starting Codex.
 
 ## Restore from this checkout
 
@@ -44,7 +44,7 @@ Confirm both servers answer initialize and tools/list. Use a disposable sample t
 
 [English](#english) · [README](../README.md#tiếng-việt)
 
-Python đủ để chạy CLI. Codebase Memory MCP bổ sung đồ thị mã, Serena hỗ trợ tra cứu ký hiệu theo ngôn ngữ. Playwright Test, deslop-please, ast-grep, Gitleaks và các lệnh trong [danh mục](../skills/audit-code/references/tools.md) là công cụ độc lập. Đường dẫn máy cũ chỉ hỗ trợ dò tìm. Thêm lệnh đã cài vào PATH trước khi mở Codex.
+Dùng [bản offline](OFFLINE.md#tiếng-việt) để cài cả bốn MCP. Phần này chỉ hướng dẫn tự build hai MCP ban đầu. Python đủ để chạy CLI. Codebase Memory MCP bổ sung đồ thị mã, Serena hỗ trợ tra cứu ký hiệu theo ngôn ngữ. Playwright Test, deslop-please, ast-grep, Gitleaks và các lệnh trong [danh mục](../skills/audit-code/references/tools.md) là công cụ độc lập. Đường dẫn máy cũ chỉ hỗ trợ dò tìm. Thêm lệnh đã cài vào PATH trước khi mở Codex.
 
 ### Khôi phục từ repo này
 

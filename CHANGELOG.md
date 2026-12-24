@@ -1,10 +1,15 @@
 # English
 [Tiếng Việt](#tiếng-việt)
 
+## v1.1.0
+One Apple Silicon ZIP with prebuilt runtimes, four MCP servers, Chromium, offline installation tests and 29 source snapshots. The installer preserves existing installations and leaves MCP registration to the owner.
+
 ## v1.0.0
-First standalone release of audit-code 1.0. Includes the skill, an isolated test suite, two pinned MCP source trees and a local restoration tool.
+First release with two MCP source snapshots and the Python CLI.
 
 ## Tiếng Việt
 [English](#english)
 
-Bản độc lập v1.0.0 gồm skill audit-code 1.0, kiểm thử cô lập, mã nguồn hai MCP đã chốt phiên bản và công cụ khôi phục cục bộ.
+**v1.1.0** có bộ cài Apple Silicon, bốn máy chủ MCP, Chromium, kiểm thử offline và 29 gói nguồn trong một ZIP. Giữ nguyên bản cài hiện có và để chủ máy quyết định đăng ký MCP.
+
+**v1.0.0** có hai gói nguồn MCP và CLI Python.
