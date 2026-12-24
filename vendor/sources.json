@@ -1,0 +1,34 @@
+{
+  "serena": {
+    "version": "2.1.0",
+    "upstream": "https://github.com/oraios/serena/tree/5e4f5cd173c7ff3eed37ee3f1de6c266b937c5dc",
+    "commit": "5e4f5cd173c7ff3eed37ee3f1de6c266b937c5dc",
+    "entries": 1180,
+    "prefix": "serena",
+    "sha256": "1d93f45861c2e14f2908e80ae65df59e0bbe839952b0b862ff0f7442f37e753d",
+    "parts": [
+      {
+        "file": "serena.tar.gz",
+        "sha256": "1d93f45861c2e14f2908e80ae65df59e0bbe839952b0b862ff0f7442f37e753d"
+      }
+    ]
+  },
+  "codebase-memory-mcp": {
+    "version": "0.13.0",
+    "upstream": "https://github.com/DeusData/codebase-memory-mcp/tree/297cc707df4ec53f54e3abfe4e73713f545602a4",
+    "commit": "297cc707df4ec53f54e3abfe4e73713f545602a4",
+    "entries": 3772,
+    "prefix": "codebase-memory-mcp-297cc707df4ec53f54e3abfe4e73713f545602a4",
+    "sha256": "b37027c4ee3f45092e514af26c50243d5aa8c633e3e5eaa07e5bfcc1a1390ba1",
+    "parts": [
+      {
+        "file": "codebase-memory-mcp.tar.xz.part01",
+        "sha256": "2426426434c3d528f1d81f68e60a7e18914481984966b52d08127178a490f5db"
+      },
+      {
+        "file": "codebase-memory-mcp.tar.xz.part02",
+        "sha256": "ec6cc19db19e5bbabcc67e12d6a3d08465fa7632e53642085acd3c35b8da94a4"
+      }
+    ]
+  }
+}

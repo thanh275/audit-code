@@ -1,0 +1,2 @@
+# 2C
+Ưu tiên chỉ đạo mới nhất của chủ dự án, quyết định đã duyệt, đặc tả, sau đó tài liệu tham khảo. Báo xung đột, không lấy đề xuất làm yêu cầu. Mỗi dòng gồm mã, trích dẫn vị trí tài liệu, tiêu chí chấp nhận, điểm vào source, test, kết quả, phần còn thiếu. Kiểm tra cả tính năng có trong yêu cầu nhưng không có trong menu và chiều ngược lại. Nếu không có đặc tả, báo thiếu và tiếp tục phần độc lập. Không tự sáng tác tiêu chí sản phẩm.

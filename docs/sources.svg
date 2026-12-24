@@ -1,0 +1,51 @@
+<svg class="rich-terminal" viewBox="0 0 982 123.19999999999999" xmlns="http://www.w3.org/2000/svg">
+    <!-- Generated with Rich https://www.textualize.io -->
+    <style>
+
+
+    .audit-sources-matrix {
+        font-family: Fira Code, monospace;
+        font-size: 20px;
+        line-height: 24.4px;
+        font-variant-east-asian: full-width;
+    }
+
+    .audit-sources-title {
+        font-size: 18px;
+        font-weight: bold;
+        font-family: arial;
+    }
+
+    .audit-sources-r1 { fill: #68a0b3;font-weight: bold }
+.audit-sources-r2 { fill: #c5c8c6 }
+    </style>
+
+    <defs>
+    <clipPath id="audit-sources-clip-terminal">
+      <rect x="0" y="0" width="962.8" height="72.19999999999999" />
+    </clipPath>
+    <clipPath id="audit-sources-line-0">
+    <rect x="0" y="1.5" width="963.8" height="24.65"/>
+            </clipPath>
+<clipPath id="audit-sources-line-1">
+    <rect x="0" y="25.9" width="963.8" height="24.65"/>
+            </clipPath>
+    </defs>
+
+    <rect fill="#292929" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="980" height="121.2" rx="8"/><text class="audit-sources-title" fill="#c5c8c6" text-anchor="middle" x="490" y="27">audit-code&#160;&#160;/&#160;&#160;1.0.0</text>
+            <g transform="translate(26,22)">
+            <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
+            <circle cx="22" cy="0" r="7" fill="#febc2e"/>
+            <circle cx="44" cy="0" r="7" fill="#28c840"/>
+            </g>
+
+    <g transform="translate(9, 41)" clip-path="url(#audit-sources-clip-terminal)">
+
+    <g class="audit-sources-matrix">
+    <text class="audit-sources-r1" x="0" y="20" textLength="317.2" clip-path="url(#audit-sources-line-0)">$&#160;python3&#160;-I&#160;-B&#160;restore.py</text><text class="audit-sources-r2" x="963.8" y="20" textLength="12.2" clip-path="url(#audit-sources-line-0)">
+</text><text class="audit-sources-r2" x="0" y="44.4" textLength="292.8" clip-path="url(#audit-sources-line-1)">serena&#160;2.1.0&#160;&#160;SHA-256&#160;OK</text><text class="audit-sources-r2" x="963.8" y="44.4" textLength="12.2" clip-path="url(#audit-sources-line-1)">
+</text><text class="audit-sources-r2" x="0" y="68.8" textLength="463.6" clip-path="url(#audit-sources-line-2)">codebase-memory-mcp&#160;0.13.0&#160;&#160;SHA-256&#160;OK</text><text class="audit-sources-r2" x="963.8" y="68.8" textLength="12.2" clip-path="url(#audit-sources-line-2)">
+</text>
+    </g>
+    </g>
+</svg>

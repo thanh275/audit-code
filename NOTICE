@@ -1,0 +1,17 @@
+audit-code
+Copyright 2026 Nguyen Phuoc Thanh
+
+Original skill, packaging scripts and documentation: Apache License 2.0.
+This distribution also contains separate, unmodified source archives.
+The project license does not replace their terms.
+
+Codebase Memory MCP 0.13.0, Copyright (c) 2025 DeusData, MIT.
+See licenses/codebase-memory-mcp/LICENSE and the archived THIRD_PARTY.md.
+Retain all individual notices in the extracted directories.
+Serena 2.1.0, GPL-3.0-or-later, includes SolidLSP under MIT.
+See licenses/serena/LICENSE and the accompanying license texts.
+Full source, component notices and build scripts are in vendor/.
+Commit identities and original repositories are in vendor/sources.json.
+
+Giấy phép Apache 2.0 áp dụng cho phần tự viết. Mã nguồn hai MCP được
+đóng gói riêng và giữ nguyên giấy phép cùng thông báo của từng thành phần.

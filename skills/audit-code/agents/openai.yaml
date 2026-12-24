@@ -1,0 +1,7 @@
+interface:
+  display_name: "Audit Code"
+  short_description: "Kiểm tra mã nguồn, giao diện và tính năng theo yêu cầu"
+  default_prompt: "Dùng $audit-code để kiểm tra dự án được chỉ định."
+
+policy:
+  allow_implicit_invocation: false
