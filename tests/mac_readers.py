@@ -110,6 +110,7 @@ def verify(root):
     # Maintenance tools need recognizable layouts even when real manifests are excluded.
     subset = "cpp go java javascript kotlin python rust swift tsx typescript".split()
     names = {f"{lang}.{SAMPLES[lang][0]}" for lang in subset}
+    (root / "empty.sh").write_text("")
     before = set(root.iterdir())
     batch = Path(
         call(
@@ -118,7 +119,11 @@ def verify(root):
             root,
             "--choice",
             *"1A 2A 3B 4C 5A 6A 7A 8B 9B 10A 11A 12A 13C 14B 15C".split(),
-            *(part for name in sorted(names | {"c.c"}) for part in ("--include", name)),
+            *(
+                part
+                for name in sorted(names | {"c.c", "repeat0.sh", "empty.sh"})
+                for part in ("--include", name)
+            ),
         )
     )
     with sqlite3.connect(batch / "audit.sqlite3") as db:
@@ -126,6 +131,17 @@ def verify(root):
         assert len({lang for lang, _, _ in confirmed}) == 8, confirmed
         assert {p for _, p, state in confirmed if state == "RAN"} == names, confirmed
         assert len(confirmed) == len(names)
+        dupes = {
+            path: (state, detail)
+            for path, state, detail in db.execute(
+                "SELECT path,state,detail FROM jobs WHERE tool='jscpd'"
+            )
+        }
+        assert dupes["javascript.js"][0] == "RAN" and "duplicate lines" in dupes["javascript.js"][1], (
+            dupes
+        )
+        assert dupes["repeat0.sh"][0] == "RAN" and "token count only" in dupes["repeat0.sh"][1], dupes
+        assert dupes["empty.sh"][0] == "UNVERIFIED", dupes
         assert db.execute("SELECT state FROM jobs WHERE tool='ast-grep' AND path='c.c'").fetchone() == (
             "RAN",
         )

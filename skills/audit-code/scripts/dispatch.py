@@ -374,6 +374,9 @@ def command(tool, exe, src, mapping, rows):
             "1",
             "--min-tokens",
             "5",
+            "--summary",
+            "--summary-top",
+            str(len(mapping)),
             "--max-lines",
             str(1 + max(r["lines"] for r in rows)),
             "--max-size",
@@ -389,8 +392,53 @@ def command(tool, exe, src, mapping, rows):
     raise ValueError("Unknown tool")
 
 
+def duplicate_results(work, args, mapping, primary, until):
+    """Account for short inputs without treating three-token matches as useful duplicates."""
+
+    def indexed(report):
+        return {row["path"]: row for row in report["summary"]["files"] if row["path"] in mapping}
+
+    matched = indexed(primary)
+    results = {
+        path: ("RAN", f"Tokens={row['tokens']}, duplicate lines={row['duplicatedLines']}")
+        for path, row in matched.items()
+    }
+    short = 0
+    if len(matched) < len(mapping):
+        # The primary JSON omits every input below the clone window. The independent
+        # complexity pass tokenizes without generating matches or copying source fragments.
+        probe = list(args)
+        probe[probe.index("--summary")] = "--complexity"
+        probe[probe.index("--min-tokens") + 1] = "1"
+        try:
+            with run(work, probe, max(0, until - time.monotonic())) as (code, _):
+                info = work / "out/jscpd-complexity.json"
+                if code == 0 and info.is_file() and not info.is_symlink():
+                    with info.open() as stream:
+                        sizes = indexed(json.load(stream))
+                    for key in mapping.keys() - matched.keys():
+                        row = sizes.get(key)
+                        if row and 0 < row["tokens"] < 5:
+                            results[key] = (
+                                "RAN",
+                                f"Tokens={row['tokens']}, below 5-token clone window, token count only",
+                            )
+                            short += 1
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+            # Keep the paths verified by the primary report if the optional recount fails.
+            pass
+    for key in mapping:
+        results.setdefault(key, ("UNVERIFIED", "No matching path in duplicate report"))
+    count = len(primary["duplicates"])
+    return (
+        results,
+        f"Compared={len(matched)}, short={short}, unresolved={len(mapping) - len(matched) - short}, duplicate pairs={count}",
+    )
+
+
 def other(tool, path, work, src, mapping, rows, seconds):
     args, cwd = command(tool, path, src, mapping, rows)
+    until = time.monotonic() + seconds
     with run(work, args, seconds, cwd=cwd) as (rc, f):
         if rc not in (0, 1, 2):
             return rc, {}, "Execution error"
@@ -401,10 +449,8 @@ def other(tool, path, work, src, mapping, rows, seconds):
                 return rc, {}, "Missing duplicate report"
             with report.open() as stream:
                 obj = json.load(stream)
-            n = obj["statistics"]["total"]["sources"]
-            if n != len(mapping):
-                allfiles = {k: ("UNVERIFIED", "Some inputs skipped by parser") for k in mapping}
-            return rc, allfiles, f"Sources={n}, duplicate pairs={len(obj['duplicates'])}"
+            results, note = duplicate_results(work, args, mapping, obj, until)
+            return rc, results, note
         info = json.load(f)
         if tool == "shellcheck" and rc in (0, 1):
             stats = Counter(i["file"] for i in info)
