@@ -11,12 +11,24 @@ unset NODE_OPTIONS PYTHONPATH PYTHONHOME
 case "${0##*/}" in
     audit-code) export AUDIT_CODE_BUNDLED=1; exec "$r/python/bin/python3" -I -B "$root/skill/scripts/audit.py" "$@" ;;
     codebase-memory-mcp)
-        export CBM_CACHE_DIR="$root/state/graph" CBM_RUNTIME_DIR="$HOME/.ac-ipc-110"
+        if [ "${AUDIT_SAMPLE:-}" != 1 ]; then
+            export CBM_CACHE_DIR="$root/state/graph" CBM_RUNTIME_DIR="$HOME/.ac-ipc-200"
+        else
+            export CBM_CACHE_DIR="$HOME/cache" CBM_RUNTIME_DIR="$HOME"
+        fi
         if [ ! -d "$CBM_RUNTIME_DIR" ]; then mkdir -m 700 "$CBM_RUNTIME_DIR"; fi
         [ ! -L "$CBM_RUNTIME_DIR" ] || exit 1
         exec "$r/bin/codebase-memory-mcp" "$@" ;;
     serena)
         export SERENA_HOME="$root/state/serena"
+        if [ "${AUDIT_SAMPLE:-}" = 1 ]; then
+            mkdir -m 700 "$HOME/.serena"
+            cp "$SERENA_HOME/serena_config.yml" "$HOME/.serena/"
+            ts="$HOME/.serena/language_servers/static/TypeScriptLanguageServer/ts-lsp"
+            mkdir -p "$ts"
+            ln -s "$r/js/node_modules" "$ts/node_modules"
+            export SERENA_HOME="$HOME/.serena"
+        fi
         exec "$r/python/bin/python3" -I -B "$root/bin/serena_main.py" "$@" ;;
     context-mode)
         export HOME="$root/state/context"

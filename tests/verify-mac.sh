@@ -9,7 +9,7 @@ trap 'exit 1' INT TERM HUP
 home="$work/Máy mới"
 mkdir "$home" "$work/tmp"
 cd "$work"
-root="$home/.local/share/audit-code/1.1.0"
+root="$home/.local/share/audit-code/2.0.0"
 clean() {
     /usr/bin/env -i HOME="$home" TMPDIR="$work/tmp/" PATH=/usr/bin:/bin:/usr/sbin:/sbin LANG=en_US.UTF-8 \
         /usr/bin/sandbox-exec -p "(version 1)(allow default)(deny network*)$ipc(deny file-read* (subpath \"/opt/homebrew\")(subpath \"/usr/local\"))" "$@"

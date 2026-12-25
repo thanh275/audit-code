@@ -52,7 +52,7 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 
 def template(state):
-    a, b = state["choice"]
+    a, b = state["choice"][:2]
     data = {
         "summary": "Chưa kết luận",
         "limits": "Chưa đánh giá",

@@ -1,4 +1,4 @@
-"""audit-code 1.1. No project commands, destructive operations or network."""
+"""audit-code 2.0.0. No project commands, destructive operations or network."""
 
 from pathlib import Path
 from datetime import datetime, timezone
@@ -14,6 +14,7 @@ import uuid
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from scan import norm, scan, differences, clean
+from dispatch import choices, dispatch
 from outputs import template, render, validate
 
 CENTRE = Path.home() / "AI-DEV/02_DEV_TOOLKIT/audits/audit-code"
@@ -87,16 +88,21 @@ def start(a):
     rules = {
         k: [norm(i) for i in getattr(a, k)] for k in ("include", "exclude", "metadata")
     }
-    if a.choice[0] not in ("1A", "1B", "1C") or a.choice[1] not in ("2A", "2B", "2C"):
-        raise ValueError("Hãy trả lời 1A/B/C và 2A/B/C trước")
+    rules["documents"] = [norm(p) for p in a.document]
+    choices(a.choice, rules)
     label = root.name + "-" + hashlib.sha256(str(root).encode()).hexdigest()[:10]
     run = centre / label / (utc() + "-" + uuid.uuid4().hex[:8])
     physical(run)
+    data = scan(root, rules)
+    if a.choice[2] != "3A" and not data["files"]:
+        raise ValueError("Phạm vi trống")
+    inventory = tools()
+    routing = dispatch(root, data, {"choice": a.choice, "policy": rules, "snapshot": "before"}, inventory)
     run.mkdir(parents=True, mode=0o700)
     for d in ("state", "maps", "evidence"):
         (run / d).mkdir()
     state = {
-        "version": "1.1",
+        "version": "2.0.0",
         "root": str(root),
         "choice": a.choice,
         "policy": rules,
@@ -107,10 +113,14 @@ def start(a):
         "next": "Đối chiếu bản đồ và ghi bằng chứng",
     }
     put(run / "state/audit.json", state)
-    data = scan(root, rules)
     put(run / "maps/before.json", data)
-    put(run / "state/tools.json", tools())
-    put(run / "review.json", template(state))
+    put(run / "state/tools.json", inventory)
+    put(run / "state/routes.json", routing)
+    review = template(state)
+    review["tests"].extend(routing["automatic"])
+    review["tests"].extend([name, "AI", "N/A", "NOT_RUN", "Chờ đối chiếu"]
+                           for name in routing["host"])
+    put(run / "review.json", review)
     state["phase"] = "review"
     put(run / "state/audit.json", state)
     print(run)
@@ -148,6 +158,13 @@ def execute(a):
             state.update(
                 snapshot=key, phase="retest", next="Đối chiếu thay đổi và kiểm thử lại"
             )
+            if len(state["choice"]) == 8:
+                routing = dispatch(root, now, state, tools())
+                put(run / "state" / (key + "-routes.json"), routing)
+                review["tests"].extend([[key + " " + row[0], *row[1:]] for row in routing["automatic"]])
+                review["tests"].extend([key + " " + name, "AI", "N/A", "NOT_RUN", "Kiểm tra lại"]
+                                       for name in routing["host"])
+                put(run / "review.json", review)
             put(sp, state)
         print(
             json.dumps(
@@ -181,7 +198,8 @@ def main():
     sub.add_parser("tools")
     s = sub.add_parser("start")
     s.add_argument("--root", required=True)
-    s.add_argument("--choice", nargs=2, required=True)
+    s.add_argument("--choice", nargs=8, required=True)
+    s.add_argument("--document", action="append", default=[])
     for n in ("include", "exclude", "metadata"):
         s.add_argument("--" + n, action="append", default=[])
     for n in ("resume", "after", "render", "validate"):

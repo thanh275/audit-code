@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import tomllib
 
-root = Path.home() / ".local/share/audit-code/1.1.0"
+root = Path.home() / ".local/share/audit-code/2.0.0"
 cli = root / "bin/audit-code"
 servers = tomllib.loads((root / "mcp.toml").read_text())["mcp_servers"]
 
@@ -93,7 +93,7 @@ with tempfile.TemporaryDirectory() as tmp:
         if "--browser" in sys.argv:
             exercise("audit_browser", project, name)
             break
-        path = run(cli, "start", "--root", project, "--choice", "1B", "2A")
+        path = run(cli, "start", "--root", project, "--choice", "1B", "2A", "3A", "4A", "5A", "6A", "7B", "8B")
         run(cli, "render", "--run", path)
         assert json.loads(run(cli, "validate", "--run", path))["verified_outputs"] == 14
         print("Reports", name, "OK", flush=True)
@@ -102,3 +102,21 @@ with tempfile.TemporaryDirectory() as tmp:
             exercise("audit_context", project, name)
             exercise("audit_browser", project, name)
         exercise("audit_symbols", project, name)
+
+if "--browser" in sys.argv:
+    # Exercise automatic dispatch outside the outer installer sandbox.
+    with tempfile.TemporaryDirectory() as tmp:
+        for ext, code in [("py", "def samplefn():\n    return 42\n"),
+                          ("ts", "export function samplefn() { return 42; }\n")]:
+            project = Path(tmp).resolve() / ext
+            project.mkdir()
+            (project / ("example." + ext)).write_text(code)
+            path = Path(run(cli, "start", "--root", project, "--choice",
+                            "1B", "2A", "3A", "4B", "5A", "6A", "7B", "8C"))
+            routes = json.loads((path / "state/routes.json").read_text())
+            assert {r[0] for r in routes["automatic"] if r[3] == "RAN"} == {
+                "codebase-memory-mcp", "serena", "ast-grep"}, routes
+            assert not routes["host"] and len(list(project.iterdir())) == 1
+            run(cli, "render", "--run", path)
+            assert json.loads(run(cli, "validate", "--run", path))["verified_outputs"] == 14
+            print("Automatic routing", ext, "OK", flush=True)

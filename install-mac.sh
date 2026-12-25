@@ -7,14 +7,20 @@ unset CDPATH COPYFILE_DISABLE
 repo=$(cd -P "$(dirname "$0")" && pwd -P)
 parts="$repo/offline/macos-arm64"
 base="$HOME/.local/share/audit-code"
-dest="$base/1.1.0"
+dest="$base/2.0.0"
 skill="$HOME/.agents/skills/audit-code"
 die() { echo "$*" >&2; exit 1; }
-[ "$#" -eq 0 ] || die "Usage: /bin/sh install-mac.sh"
+runtime_only=0
+if [ "$#" -eq 1 ] && [ "$1" = "--runtime-only" ]; then
+    runtime_only=1
+elif [ "$#" -ne 0 ]; then
+    die "Usage: /bin/sh install-mac.sh [--runtime-only]"
+fi
 [ "$(uname -s)-$(uname -m)" = Darwin-arm64 ] || die "Use a native Apple Silicon terminal."
 [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || die "Requires macOS 14+."
 case "$HOME" in /*) ;; *) die "Expected an absolute HOME.";; esac
 for path in "$dest" "$skill"; do
+    if [ "$runtime_only" = 1 ] && [ "$path" = "$skill" ]; then continue; fi
     if [ -e "$path" ] || [ -L "$path" ]; then die "Already exists, left unchanged: $path"; fi
 done
 for dir in "$HOME/.local" "$HOME/.local/share" "$base" "$HOME/.agents" "$HOME/.agents/skills"; do
@@ -57,6 +63,7 @@ cp "$repo/licenses/Chromium/LICENSE" "$stage/browser/LICENSE"
 [ ! -e "$dest" ] && [ ! -L "$dest" ] || die "Destination changed."
 mv "$stage" "$dest"
 trap - EXIT
+if [ "$runtime_only" = 1 ]; then echo "Runtime installed at $dest"; exit 0; fi
 mkdir "$skill" || die "Skill path changed. Runtime installed at $dest."
 cp -R "$dest/skill/." "$skill/"
 printf 'Installed: %s/bin/audit-code\nSkill: %s\nMCP configuration sample: %s/mcp.toml\n' "$dest" "$skill" "$dest"

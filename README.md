@@ -4,17 +4,17 @@
 
 ## English
 
-A Vietnamese Codex skill for reviewing a project and keeping evidence outside its source tree. The Python CLI inventories files, records changes and renders reports. The agent reviews the evidence and performs authorized checks. A generated report starts with **24 NOT_RUN checks**.
+A Vietnamese Codex and Hermes skill for reviewing a project and keeping evidence outside its source tree. The Python CLI inventories files, records changes and renders reports. The agent reviews the evidence and performs authorized checks. A generated report starts with **24 NOT_RUN checks**.
 
 ### Install
 
-**[Download the complete Apple Silicon ZIP](https://github.com/thanh275/audit-code/archive/refs/tags/v1.1.0.zip)** · [Offline guide](docs/OFFLINE.md) · [Component inventory](docs/COMPONENTS.md)
+**[Download the complete Apple Silicon ZIP](https://github.com/thanh275/audit-code/archive/refs/tags/v2.0.0.zip)** · [Offline guide](docs/OFFLINE.md) · [Component inventory](docs/COMPONENTS.md)
 
 On a new Apple Silicon Mac with macOS 14+, extract the entire ZIP. In Terminal, change to the extracted folder and run the following commands. Allow 4 GB of free space. The installer checks the payloads, installs the skill and four MCP servers, and retains all source packs. It leaves your client configuration alone.
 
 ```sh
 /bin/sh install-mac.sh
-AC="$HOME/.local/share/audit-code/1.1.0"
+AC="$HOME/.local/share/audit-code/2.0.0"
 "$AC/bin/audit-code" tools
 ```
 
@@ -24,7 +24,7 @@ Use the bundled CLI directly for local inventory and reports. AI interactions re
 
 ### Python-only alternative
 
-Download the full [v1.1.0 release](https://github.com/thanh275/audit-code/releases/tag/v1.1.0) or clone the repository. Keep the repository for MCP recovery. This macOS/Linux example installs only the skill and stops if it already exists. Use Python 3.10+ for the skill.
+Download the full [v2.0.0 release](https://github.com/thanh275/audit-code/releases/tag/v2.0.0) or clone the repository. Keep the repository for MCP recovery. This macOS/Linux example installs only the skill and stops if it already exists. Use Python 3.10+ for the skill.
 
 ```sh
 git clone https://github.com/thanh275/audit-code.git
@@ -40,8 +40,16 @@ Open a new Codex session and explicitly invoke `$audit-code` with an absolute pr
 |---|---|---|---|
 | 1. Action | Report | Report and plan | Authorized fixes and recheck |
 | 2. Depth | Static only | Add isolated build and behavior tests | Also trace approved requirements |
+| 3. Scope | All | Selected modules | Changes since agreed baseline |
+| 4. Tools | Built-in | Standard | All applicable |
+| 5. UI | Source | Isolated browser or simulator | Approved device |
+| 6. Documents | Discover | Selected | Both |
+| 7. Cleanup | List | Propose | Approved files only |
+| 8. Delivery | Summary | Details | Filtered evidence |
 
-For example, **1B 2A** requests a plan without executing project code. Run commands outside the target. Use a physical path without symlinks. Review exclusions first. Never point the scanner at private inputs. See [scope](skills/audit-code/references/permissions.md).
+Use `--include` for 3B/C and `--document` for 6B/C. Select 5A for 2A. 7C requires 1C and explicit file approval. On macOS 4B/C dispatches isolated tools on up to 500 filtered source files. The agent completes host tasks in `state/routes.json`. RAN confirms execution only. The CLI never runs the target. For an upgrade, install with `/bin/sh install-mac.sh --runtime-only`, compare local changes and update the skill folder from this release. For Hermes, install the same folder under `~/.hermes/skills/audit-code` and invoke `/audit-code`. Keep manual invocation.
+
+For example, **1B 2A 3A 4B 5A 6A 7B 8B** requests a plan without executing project code. Run commands outside the target. Use a physical path without symlinks. Review exclusions first. Never point the scanner at private inputs. See [scope](skills/audit-code/references/permissions.md).
 
 ### Try a disposable example
 
@@ -49,7 +57,7 @@ For example, **1B 2A** requests a plan without executing project code. Run comma
 CLI="$HOME/.agents/skills/audit-code/scripts/audit.py"
 ROOT=$(mktemp -d) && ROOT=$(cd "$ROOT" && pwd -P) || exit 1
 printf 'print("Hello")\n' > "$ROOT/hello.py"
-RUN=$(python3 -I -B "$CLI" start --root "$ROOT" --choice 1B 2A)
+RUN=$(python3 -I -B "$CLI" start --root "$ROOT" --choice 1B 2A 3A 4B 5A 6A 7B 8B)
 python3 -I -B "$CLI" render --run "$RUN"
 python3 -I -B "$CLI" validate --run "$RUN"
 ```
@@ -78,13 +86,13 @@ Skill Codex kiểm tra dự án bằng tiếng Việt và lưu bằng chứng ng
 
 ### Cài đặt
 
-**[Tải ZIP đầy đủ cho Mac Apple Silicon](https://github.com/thanh275/audit-code/archive/refs/tags/v1.1.0.zip)** · [Hướng dẫn offline](docs/OFFLINE.md#tiếng-việt) · [Danh mục thành phần](docs/COMPONENTS.md#tiếng-việt)
+**[Tải ZIP đầy đủ cho Mac Apple Silicon](https://github.com/thanh275/audit-code/archive/refs/tags/v2.0.0.zip)** · [Hướng dẫn offline](docs/OFFLINE.md#tiếng-việt) · [Danh mục thành phần](docs/COMPONENTS.md#tiếng-việt)
 
 Dùng macOS 14 trở lên, dành 4 GB trống. Giải nén toàn bộ, mở Terminal tại thư mục vừa giải nén rồi chạy hai lệnh sau.
 
 ```sh
 /bin/sh install-mac.sh
-"$HOME/.local/share/audit-code/1.1.0/bin/audit-code" tools
+"$HOME/.local/share/audit-code/2.0.0/bin/audit-code" tools
 ```
 
 Trình cài kiểm tra gói, cài skill, bốn máy chủ MCP và lưu 29 gói nguồn. Có thể dùng CLI kiểm kê và xuất báo cáo ngay tại máy. Để trò chuyện với AI cần ứng dụng và mô hình phù hợp. Xem tệp mcp.toml được in ra sau khi cài để đăng ký MCP với ứng dụng.
@@ -93,7 +101,7 @@ Trình cài kiểm tra gói, cài skill, bốn máy chủ MCP và lưu 29 gói n
 
 ### Cài riêng skill khi đã có Python
 
-Tải trọn [bản v1.1.0](https://github.com/thanh275/audit-code/releases/tag/v1.1.0) hoặc dùng khối lệnh cài đặt ở [phần Python](#python-only-alternative). Nếu tải ZIP, giải nén rồi chạy từ dòng `mkdir -p` tại thư mục gốc. Lệnh dành cho macOS/Linux, cần Python 3.10+ và dừng nếu thư mục skill đã tồn tại. Giữ cả repo để khôi phục MCP.
+Tải trọn [bản v2.0.0](https://github.com/thanh275/audit-code/releases/tag/v2.0.0) hoặc dùng khối lệnh cài đặt ở [phần Python](#python-only-alternative). Nếu tải ZIP, giải nén rồi chạy từ dòng `mkdir -p` tại thư mục gốc. Lệnh dành cho macOS/Linux, cần Python 3.10+ và dừng nếu thư mục skill đã tồn tại. Giữ cả repo để khôi phục MCP.
 
 Mở phiên Codex mới và gọi `Dùng $audit-code kiểm tra /đường/dẫn/tuyệt/đối`. Chọn một đáp án mỗi hàng.
 
@@ -101,8 +109,16 @@ Mở phiên Codex mới và gọi `Dùng $audit-code kiểm tra /đường/dẫn
 |---|---|---|---|
 | 1. Hành động | Báo cáo | Báo cáo và kế hoạch | Sửa trong phạm vi được phép và kiểm tra lại |
 | 2. Độ sâu | Chỉ đọc tĩnh | Thêm build và kiểm thử cô lập | Thêm đối chiếu yêu cầu đã duyệt |
+| 3. Phạm vi | Tất cả | Mô-đun | Thay đổi từ mốc đã chọn |
+| 4. Công cụ | Nhanh | Tiêu chuẩn | Tất cả phù hợp |
+| 5. Giao diện | Mã nguồn | Trình duyệt thử hoặc giả lập | Thiết bị được phép |
+| 6. Tài liệu | Tự tìm | Chỉ định | Cả hai |
+| 7. Dọn dẹp | Liệt kê | Đề xuất | Tệp đã duyệt |
+| 8. Bàn giao | Tóm tắt | Chi tiết | Kèm bằng chứng đã lọc |
 
-Ví dụ **1B 2A** lập kế hoạch, không chạy mã dự án. Dùng đường dẫn thật, chạy ngoài dự án, xác định trước phần loại trừ và tránh dữ liệu riêng. Xem [phạm vi](skills/audit-code/references/permissions.md) và [ví dụ thử với dữ liệu giả](#try-a-disposable-example).
+Dùng `--include` với 3B/C và `--document` với 6B/C. 2A chỉ đi với 5A. 7C cần 1C và duyệt từng tệp. Trên Mac, 4B/C tự gọi công cụ cô lập trên tối đa 500 tệp nguồn đã lọc. AI thực hiện tiếp các mục host ở `state/routes.json`. RAN chỉ xác nhận công cụ đã chạy. CLI không chạy dự án. Để nâng cấp, dùng `/bin/sh install-mac.sh --runtime-only`, đối chiếu thay đổi riêng rồi cập nhật thư mục skill từ bản này. Với Hermes, cài cùng thư mục vào `~/.hermes/skills/audit-code` và gọi trực tiếp `/audit-code`.
+
+Ví dụ **1B 2A 3A 4B 5A 6A 7B 8B** lập kế hoạch, không chạy mã dự án. Dùng đường dẫn thật, chạy ngoài dự án, xác định trước phần loại trừ và tránh dữ liệu riêng. Xem [phạm vi](skills/audit-code/references/permissions.md) và [ví dụ thử với dữ liệu giả](#try-a-disposable-example).
 
 ![Trợ giúp CLI](docs/cli.svg)
 
