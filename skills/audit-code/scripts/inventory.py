@@ -603,7 +603,7 @@ def refresh(db, *, first=False, regression=False):
         db.execute(
             """INSERT INTO changes SELECT ?,path,'affected','','' FROM jobs
             WHERE batch IN (SELECT batch FROM jobs WHERE path IN (SELECT path FROM delta) AND batch>0
-                AND tool IN ('codebase-memory-mcp','serena','jscpd','syft','lychee','context-mode','depcruise'))
+                AND tool IN ('codebase-memory-mcp','serena','jscpd','syft','lychee','context-mode','depcruise','deslop-please'))
             AND path NOT IN (SELECT path FROM delta) GROUP BY path""",
             (rev,),
         )

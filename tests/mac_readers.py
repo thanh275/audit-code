@@ -107,6 +107,30 @@ def verify(root):
     assert json.loads(call("validate", "--run", run))["audit"] == "PARTIAL"
     assert not (run / "state/scratch.json").exists()
     print("All grammars, shell checks and known syntax errors OK", flush=True)
+    # Maintenance tools need recognizable layouts even when real manifests are excluded.
+    subset = "cpp go java javascript kotlin python rust swift tsx typescript".split()
+    names = {f"{lang}.{SAMPLES[lang][0]}" for lang in subset}
+    before = set(root.iterdir())
+    batch = Path(
+        call(
+            "start",
+            "--root",
+            root,
+            "--choice",
+            *"1A 2A 3B 4C 5A 6A 7A 8B 9B 10A 11A 12A 13C 14B 15C".split(),
+            *(part for name in sorted(names | {"c.c"}) for part in ("--include", name)),
+        )
+    )
+    with sqlite3.connect(batch / "audit.sqlite3") as db:
+        confirmed = db.execute("SELECT lang,path,state FROM jobs WHERE tool='deslop-please'").fetchall()
+        assert len({lang for lang, _, _ in confirmed}) == 8, confirmed
+        assert {p for _, p, state in confirmed if state == "RAN"} == names, confirmed
+        assert len(confirmed) == len(names)
+        assert db.execute("SELECT state FROM jobs WHERE tool='ast-grep' AND path='c.c'").fetchone() == (
+            "RAN",
+        )
+    assert set(root.iterdir()) == before and not (batch / "state/scratch.json").exists()
+    print("Maintenance index verified across eight frontends without project manifests", flush=True)
     ui = Path(
         call(
             "start",

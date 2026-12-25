@@ -18,7 +18,16 @@ from signals import MANIFESTS
 
 LS = {ext: "typescript" for ext in ("ts", "tsx", "js", "jsx", "mjs", "cjs", "mts", "cts")}
 LS.update(py="python", pyi="python")
-DESLOP = set("py js jsx ts tsx go java kt swift cpp cc h hpp rs".split())
+DESLOP = {
+    "py": "python",
+    "go": "go",
+    "java": "java",
+    "kt": "kotlin",
+    "swift": "swift",
+    "rs": "rust",
+    **dict.fromkeys("js jsx ts tsx mjs cjs mts cts".split(), "typescript"),
+    **dict.fromkeys("cpp cc cxx hh hpp hxx".split(), "cpp"),
+}
 SBOM = MANIFESTS | set(
     "Cargo.lock poetry.lock package-lock.json yarn.lock uv.lock go.sum pnpm-lock.yaml Gemfile.lock".split()
 )
@@ -86,8 +95,12 @@ def readers(r, full):
         yield "codebase-memory-mcp", "mixed"
         if full:
             yield "jscpd", "mixed"
-            if ext in DESLOP:
-                yield "deslop-please", "mixed"
+            if (
+                ext in DESLOP
+                and not r["path"].lower().endswith((".d.ts", ".d.mts", ".d.cts"))
+                and Path(r["path"]).name != "Package.swift"
+            ):
+                yield "deslop-please", DESLOP[ext]
             if ext in LS and LS[ext] == "typescript":
                 yield "depcruise", "web"
     if ext in ("md", "markdown", "html", "htm"):
@@ -289,9 +302,64 @@ def context(work, path, rows, seconds):
     )
 
 
+def maintenance(exe, work, src, lang, mapping, seconds):
+    """Use only private, inert metadata. A receipt must cover the exact relative input path."""
+    markers = {
+        "typescript": ("package.json", '{"name":"audit-sample","private":true}'),
+        "python": ("pyproject.toml", '[project]\nname = "audit-sample"\nversion = "0"\n'),
+        "go": ("go.mod", "module sample.invalid/audit\n\ngo 1.21\n"),
+        "java": ("build.gradle", ""),
+        "kotlin": ("build.gradle", ""),
+    }
+    if lang in markers:
+        file, data = markers[lang]
+        with (src / file).open("x", encoding="utf-8") as f:
+            f.write(data)
+    elif lang == "swift":
+        (src / "Audit.xcodeproj").mkdir()
+    elif lang == "rust":
+        with (src / "Cargo.toml").open("x", encoding="utf-8") as f:
+            f.write('[package]\nname = "audit-sample"\nversion = "0.0.0"\nautobins = false\n')
+            for i, key in enumerate(mapping):
+                rel = json.dumps(key, ensure_ascii=False)
+                f.write(f'\n[[bin]]\nname = "input{i}"\npath = {rel}\n')
+    ir = work / "deslop.ndjson"
+    until = time.monotonic() + seconds
+    with run(work, [exe, "--lang", lang, "--write-ir", ir], seconds, cwd=src) as (rc, _):
+        if rc or not ir.is_file() or ir.is_symlink():
+            return rc, {}, "No verified source index for this batch"
+    indexed = set()
+    with ir.open(encoding="utf-8") as stream:
+        for line in stream:
+            if line.startswith('{"file":'):
+                row = json.loads(line)["file"]
+                if row.get("path") in mapping:
+                    indexed.add(row["path"])
+    if not indexed:
+        return 0, {}, "No matching inputs in source index"
+    with run(work, [exe, "--from-ir", ir, "--json"], max(0, until - time.monotonic()), cwd=src) as (
+        rc,
+        stream,
+    ):
+        if rc not in (0, 1):
+            return rc, {}, "No confirmed lint results for indexed inputs"
+        count = len(json.load(stream)["diagnostics"])
+    results = {
+        key: (
+            ("RAN", "Input indexed, review batch diagnostics")
+            if key in indexed
+            else ("UNVERIFIED", "Parser did not include this path")
+        )
+        for key in mapping
+    }
+    return (
+        rc,
+        results,
+        f"Isolated layout, indexed={len(indexed)}/{len(mapping)}, maintenance indicators={count}",
+    )
+
+
 def command(tool, exe, src, mapping, rows):
-    if tool == "deslop-please":
-        return [exe, "--json"], src
     if tool == "jscpd":
         # Drive parser limits from the inputs to prevent a hidden global truncation.
         return [
@@ -345,8 +413,6 @@ def other(tool, path, work, src, mapping, rows, seconds):
                 {k: ("RAN", f"Diagnostics={stats[str(f)]}") for k, f in mapping.items()},
                 f"Diagnostics={len(info)}",
             )
-        if tool == "deslop-please" and rc in (0, 1):
-            return rc, allfiles, f"Maintenance indicators={len(info['diagnostics'])}"
         if tool == "depcruise" and rc == 0:
             dep = {str(work / m["source"]): len(m["dependencies"]) for m in info["modules"]}
             return (
@@ -438,6 +504,8 @@ def invoke(db, tool, lang, path, rows, root, policy):
             )
         if tool == "ast-grep":
             return ast_read(work, path, src, lang, mapping, seconds)
+        if tool == "deslop-please":
+            return maintenance(path, work, src, lang, mapping, seconds)
         return other(tool, path, work, src, mapping, rows, seconds)
 
 
