@@ -1,245 +1,528 @@
-"""Route scoped evidence. Never run commands supplied by the target."""
-import hashlib
+"""Plan and execute qualified static readers. One SQLite row per tool and input."""
+
 import json
 import os
-from pathlib import Path
-import signal
-import time
-import select
 import subprocess
 import sys
-import tempfile
-from scan import norm, clean, read_file
+import time
+from collections import Counter
+from pathlib import Path
 
-LANG = dict(py="python", js="javascript", jsx="javascript", ts="typescript",
-            tsx="tsx", go="go", rs="rust", java="java", swift="swift")
-SHELL = {"sh", "bash"}
-WEB = {"js", "ts", "tsx", "jsx", "vue", "html", "svelte", "css"}
-SOURCE = set(LANG) | SHELL | WEB | set("kt c cpp h cs rb php dart m mm".split())
+from choices import GROUPS, RUNTIME_GROUPS
+from inventory import stage_file
+from isolate import bundled, checked_exe, mcp, run, timeout
+from languages import LANG, PARSERS
+from ledger import event, get, one, project, put, setmeta, utc
+from scan import norm
+from signals import MANIFESTS
 
-
-def choices(values, rules):
-    if len(values) != 8 or any(v not in [f"{i}{c}" for c in "ABC"]
-                               for i, v in enumerate(values, 1)):
-        raise ValueError("Cần đủ 8 lựa chọn theo thứ tự 1–8")
-    _, depth, scope, _, ui, docs, cleanup, _ = values
-    if depth == "2A" and ui != "5A":
-        raise ValueError("2A chỉ cho phép 5A")
-    if cleanup == "7C" and values[0] != "1C":
-        raise ValueError("7C cần 1C và danh sách được duyệt riêng")
-    if bool(rules["include"]) != (scope != "3A"):
-        raise ValueError("3B/C cần --include, 3A không giới hạn bằng --include")
-    if bool(rules["documents"]) != (docs != "6A"):
-        raise ValueError("6B/C cần --document, 6A tự chọn tài liệu")
+LS = {ext: "typescript" for ext in ("ts", "tsx", "js", "jsx", "mjs", "cjs", "mts", "cts")}
+LS.update(py="python", pyi="python")
+DESLOP = set("py js jsx ts tsx go java kt swift cpp cc h hpp rs".split())
+SBOM = MANIFESTS | set(
+    "Cargo.lock poetry.lock package-lock.json yarn.lock uv.lock go.sum pnpm-lock.yaml Gemfile.lock".split()
+)
+EXT = {"codebase-memory-mcp": "audit_graph", "serena": "audit_symbols", "context-mode": "audit_context"}
+WEB = {"web", "electron"}
+MOBILE = {"ios", "android", "flutter", "react-native"}
 
 
-def route(v, rows):
-    exts = {f["ext"] for f in rows if "sha256" in f}
-    names = {Path(f["path"]).name for f in rows}
-    full = v[3] == "4C"
-    auto, host = [], []
-    if v[3] != "4A":
-        if exts & LANG.keys():
-            auto.append("ast-grep")
-        if exts & SHELL:
-            auto.append("shellcheck")
-        if exts & SOURCE:
-            auto.append("codebase-memory-mcp")
-            if exts & {"py", "js", "ts", "tsx", "jsx"}:
-                auto.append("serena")
-        if exts & {"md", "markdown"}:
-            host.append("lychee")
+def platforms(db, p):
+    seen = {r[0] for r in db.execute("SELECT DISTINCT value FROM facts WHERE type='platform'")}
+    if "apple" in seen:
+        seen.remove("apple")
+        if "ios" not in seen:
+            seen |= {"ios", "macos"}
+    return sorted(set(p["platform"]) or seen)
+
+
+def hosted(p, supported, extensions, automatic):
+    v = p["choice"]
+    prepare = set()
+    if "4C" in v:
+        if extensions & {"js", "ts", "tsx", "jsx"}:
+            prepare.add("knip-reviewed-project")
+        if extensions:
+            prepare.add("clamscan-current-signatures")
+    if "2A" not in v:
+        prepare.add("isolated-build-test")
+        if "10B" in v or "10C" in v:
+            prepare.add("existing-suite")
+        if "10C" in v:
+            prepare.add("generated-contracts")
+        if "12B" in v:
+            prepare.add("disposable-database")
+        if "12C" in v:
+            prepare.add("authorized-staging")
+        for platform in supported:
+            prepare.add("platform-" + platform)
+        if "5A" not in v:
+            if "5C" in v:
+                prepare.add("approved-device")
+            if WEB.intersection(supported):
+                prepare.add("audit_browser")
+                if "4C" in v:
+                    prepare.update(["axe-core", "lighthouse"])
+            if "ios" in supported or "macos" in supported:
+                prepare.add("xcodebuild")
+            if "android" in supported:
+                prepare.add("adb")
+            if "4C" in v and MOBILE.intersection(supported):
+                prepare.add("maestro")
+    if "2C" in v:
+        prepare.add("requirements")
+    return sorted(prepare)
+
+
+def readers(r, full):
+    ext = r["ext"]
+    if ext in LANG:
+        yield "ast-grep", LANG[ext]
+    if r["kind"] == "code":
+        if ext in ("sh", "bash"):
+            yield "shellcheck", "shell"
+        if ext in LS:
+            yield "serena", LS[ext]
+        yield "codebase-memory-mcp", "mixed"
         if full:
-            if exts & SOURCE:
-                auto.append("jscpd")
-                host.extend(["deslop-please", "syft"])
-            if exts & {"js", "jsx", "ts", "tsx"}:
-                host.extend(["depcruise", "knip"])
-            if len(rows) > 50:
-                host.append("audit_context")
-            if rows:
-                host.append("clamscan")
-    if v[1] != "2A":
-        host.append("isolated-build-test")
-        if v[4] != "5A":
-            if exts & WEB:
-                host.append("audit_browser")
-                if full:
-                    host.extend(["axe-core", "lighthouse"])
-            if "swift" in exts or "Package.swift" in names:
-                host.append("xcodebuild")
-            if "kt" in exts or "AndroidManifest.xml" in names:
-                host.append("adb")
-            if full and ("adb" in host or "xcodebuild" in host):
-                host.append("maestro")
-    if v[1] == "2C":
-        host.append("requirements")
-    return auto, host
+            yield "jscpd", "mixed"
+            if ext in DESLOP:
+                yield "deslop-please", "mixed"
+            if ext in LS and LS[ext] == "typescript":
+                yield "depcruise", "web"
+    if ext in ("md", "markdown", "html", "htm"):
+        yield "lychee", "links"
+    if full and Path(r["path"]).name in SBOM:
+        yield "syft", "packages"
+    if full and r["kind"] in ("doc", "code"):
+        yield "context-mode", "inventory"
 
 
-def rpc(name, args):
-    def message(method, params, ident=None):
-        data = dict(jsonrpc="2.0", method=method, params=params)
-        if ident:
-            data["id"] = ident
-        return json.dumps(data) + "\n"
-    return (message("initialize", dict(protocolVersion="2024-11-05", capabilities={},
-                    clientInfo=dict(name="audit-code", version="2.0.0")), 1)
-            + message("notifications/initialized", {})
-            + (message("tools/call", dict(name="initial_instructions", arguments={}), 2)
-               if name != "index_repository" else "")
-            + message("tools/call", dict(name=name, arguments=args), 3))
+def initial_review(db, p):
+    v = p["choice"]
+    rev = get(db, "rev")
+    scope = platforms(db, p)
+    if not scope and "13C" in v and "2A" not in v:
+        scope = ["unclassified"]
+    exts = {r[0] for r in db.execute("SELECT DISTINCT ext FROM files WHERE status='READ'")}
+    names = {r[0] for r in db.execute("SELECT DISTINCT tool FROM jobs")}
+    host = hosted(p, scope, exts, names)
+    setmeta(db, platforms=scope)
+    rows = []
+    for i, label in enumerate(GROUPS, 1):
+        skip = (
+            ("2A" in v and i in RUNTIME_GROUPS)
+            or (i == 16 and "5A" in v)
+            or (i == 23 and "1C" not in v and "2A" in v)
+        )
+        rows.append(
+            (
+                "check",
+                f"AUD-{i:02}",
+                "N/A" if skip else "NOT_RUN",
+                "Ngoài quyền đã chọn" if skip else label,
+                rev,
+            )
+        )
+    db.executemany("INSERT OR IGNORE INTO work VALUES(?,?,?,?,?)", rows)
+    for key in host:
+        db.execute(
+            "INSERT OR IGNORE INTO work VALUES('host',?,'NOT_RUN','Chờ bằng chứng',?)", (key, rev)
+        )
+    # Facts confirm the census, never the behavior of an app.
+    read, eligible, total = db.execute(
+        "SELECT sum(status='READ'),sum(eligible),count(*) FROM files"
+    ).fetchone()
+    if (
+        read
+        and read == eligible
+        and not one(db, "SELECT count(*) FROM omissions WHERE reason='inaccessible'")
+    ):
+        db.execute(
+            """UPDATE work SET status='PASS',detail=?
+            WHERE kind='check' AND id='AUD-02' AND status='NOT_RUN'""",
+            (f"03_KIEM_KE.csv • {read}/{eligible} tệp đủ điều kiện, tổng {total}",),
+        )
+    for key in ("screen", "feature", "requirement"):
+        db.execute(
+            """INSERT OR IGNORE INTO work SELECT ?,path||'#'||line||':'||value,
+                     'UNVERIFIED','Ứng viên từ mã nguồn',? FROM facts WHERE type=?""",
+            (key, rev, key),
+        )
 
 
-def command(name, src, files):
-    if name == "ast-grep":
-        lang = LANG[next(f.suffix[1:] for f in files if f.suffix[1:] in LANG)]
-        return ["run", "--lang", lang, "--pattern", "$A", "--files-with-matches", str(src)], ""
-    if name == "shellcheck":
-        return ["-f", "gcc", *[str(f) for f in files if f.suffix[1:] in SHELL][:50]], ""
-    if name == "jscpd":
-        return ["--silent", "--reporters", "json", "--output", "out", str(src)], ""
-    if name == "serena":
-        return (["start-mcp-server", "--agent-interface", "tools", "--project", str(src),
-                 "--enable-web-dashboard", "false", "--enable-gui-log-window", "false"],
-                rpc("get_symbols_overview", {"relative_path": str(files[0].relative_to(src))}))
-    return ["--ui=false"], rpc("index_repository", {"repo_path": str(src), "incremental": False})
+def plan(db):
+    p = get(db, "policy")
+    v = p["choice"]
+    with db:
+        from relationships import update
+
+        update(db)
+        if "4A" not in v:
+
+            def tasks():
+                for r in db.execute("""SELECT path,kind,ext,clean,reason FROM files WHERE eligible AND status='READ'
+                                      ORDER BY path"""):
+                    for tool, lang in readers(r, "4C" in v):
+                        skip = not r["clean"]
+                        yield (
+                            tool,
+                            lang,
+                            r["path"],
+                            "BLOCKED" if skip else "PENDING",
+                            "Filtered content" if skip else "",
+                        )
+
+            db.executemany(
+                "INSERT OR IGNORE INTO jobs(tool,lang,path,state,detail) VALUES(?,?,?,?,?)", tasks()
+            )
+        initial_review(db, p)
+        setmeta(db, phase="tools")
+        event(db, "dispatch", "queue", "PLANNED", str(one(db, "SELECT count(*) FROM jobs")))
 
 
-def invoke(name, exe, work, src, files):
-    if name == "serena" and files[0].suffix in {".ts", ".tsx", ".js", ".jsx"}:
-        (src / "tsconfig.json").write_text('{"compilerOptions":{"allowJs":true,"noEmit":true},"include":["**/*"]}')
-    args, request = command(name, src, files)
-    env = dict(HOME=str(work), TMPDIR=str(work), UV_OFFLINE="1", AUDIT_SAMPLE="1", CBM_RUNTIME_DIR=str(work),
-               CBM_CACHE_DIR=str(work / "cache"), CBM_ALLOWED_ROOT=str(src),
-               CBM_LSP_DISABLED="1", PYTHONDONTWRITEBYTECODE="1",
-               PATH=f"{Path(exe).parent}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin")
-    folder = json.dumps(str(work), ensure_ascii=False)
-    profile = (f'(version 1)(allow default)(deny network*)(deny file-write*)'
-               f'(allow file-write* (subpath {folder}) (literal "/dev/null"))'
-               f'(allow network* (local unix-socket (subpath {folder})))')
-    with tempfile.TemporaryFile(dir=work) as output:
-        proc = subprocess.Popen(["/usr/bin/sandbox-exec", "-p", profile, exe, *args],
-                                cwd=work, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE if request else output,
-                                stderr=subprocess.DEVNULL, start_new_session=True)
-        try:
-            if request:
-                deadline = time.monotonic() + 25
-                buffer = b""
-                for line in request.splitlines():
-                    proc.stdin.write((line + "\n").encode())
-                    proc.stdin.flush()
-                    ident = json.loads(line).get("id")
-                    while ident:
-                        while b"\n" not in buffer:
-                            wait = deadline - time.monotonic()
-                            if wait <= 0 or not select.select([proc.stdout], [], [], wait)[0]:
-                                raise subprocess.TimeoutExpired(name, 25)
-                            chunk = os.read(proc.stdout.fileno(), 65536)
-                            if not chunk or len(buffer) > 1024 * 1024:
-                                raise ValueError("Invalid MCP response")
-                            buffer += chunk
-                        raw, buffer = buffer.split(b"\n", 1)
-                        reply = json.loads(raw)
-                        if reply.get("id") == ident:
-                            if ident == 3:
-                                output.write(raw)
-                            break
-                proc.stdin.close()
-                proc.wait(timeout=8)
-            else:
-                proc.communicate(timeout=25)
-        finally:
+def ast_read(work, path, src, lang, mapping, seconds):
+    base = [
+        path,
+        "run",
+        "--lang",
+        lang,
+        "--files-with-matches",
+        "--no-ignore",
+        "hidden",
+        "--no-ignore",
+        "vcs",
+        "--threads",
+        "2",
+    ]
+
+    def matched(kind):
+        with run(work, [*base, "--kind", kind, src], seconds) as (rc, f):
+            return rc, {os.fsdecode(line.rstrip(b"\n")) for line in f}
+
+    rc, found = matched(PARSERS[lang][0])
+    if rc not in (0, 1):
+        return rc, {}, "Language or parser unavailable"
+    syntax, errors = matched("ERROR")
+    if syntax not in (0, 1):
+        return syntax, {}, "Syntax query failed"
+    evidence = {}
+    for key, local in mapping.items():
+        if str(local) in errors:
+            evidence[key] = ("UNVERIFIED", "Grammar reported ERROR. Check with compiler")
+        elif str(local) in found:
+            evidence[key] = ("RAN", "Root parsed. No ERROR node")
+        else:
+            evidence[key] = ("UNVERIFIED", "No AST root match")
+    return rc, evidence, f"Roots={len(found)}, files with grammar errors={len(errors)}"
+
+
+def symbols(work, path, src, mapping, lang, seconds, window):
+    if lang == "typescript":
+        (src / "tsconfig.json").write_text(
+            '{"compilerOptions":{"allowJs":true,"noEmit":true},"include":["**/*"]}'
+        )
+    args = [
+        path,
+        "start-mcp-server",
+        "--agent-interface",
+        "tools",
+        "--context",
+        "codex",
+        "--mode",
+        "planning",
+        "--project",
+        str(src),
+        "--enable-web-dashboard",
+        "false",
+        "--enable-gui-log-window",
+        "false",
+    ]
+    evidence = {}
+    total = 0
+    with mcp(work, args, seconds) as client:
+        client.call("initial_instructions")
+        requests = ((k, str(f.relative_to(src))) for k, f in mapping.items())
+        for key, body in client.overviews(requests, window):
             try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            proc.wait()
-        output.seek(0)
-        data = output.read(1024 * 1024).decode(errors="replace")
-    rc = proc.returncode
-    if request:
-        replies = [json.loads(line) for line in data.splitlines() if line.startswith("{")]
-        result = next((r.get("result", {}) for r in replies if r.get("id") == 3), {})
-        body = " ".join(x.get("text", "") for x in result.get("content", []))
-        if rc or result.get("isError") or not body or "error executing" in body.lower():
-            return rc, "BLOCKED", "No confirmed MCP result"
-        if name == "serena":
-            symbols = json.loads(body)
-            if not isinstance(symbols, dict) or not symbols:
-                return rc, "BLOCKED", "Unexpected symbol response"
-            return rc, "RAN", f"First file, symbol groups={len(symbols)}"
-        info = json.loads(body)
-        if not info.get("project") or info.get("status") != "indexed":
-            return rc, "BLOCKED", "No graph identifier"
-        return rc, "RAN", f"Indexed, nodes={info.get('nodes', 'n/a')}, edges={info.get('edges', 'n/a')}"
-    if name == "jscpd" and not rc:
-        report = json.loads((work / "out/jscpd-report.json").read_text())
-        if not report.get("statistics", {}).get("total", {}).get("sources"):
-            return rc, "BLOCKED", "No measured sources"
-        return rc, "RAN", f"Duplicate pairs={len(report['duplicates'])}"
-    if name == "shellcheck" and rc in (0, 1):
-        return rc, "RAN", f"First 50 shell files, diagnostic lines={len(data.splitlines())}"
-    if name == "ast-grep" and rc == 0 and data.strip():
-        return rc, "RAN", f"First language, matching files={len(data.splitlines())}"
-    return rc, "BLOCKED", "No verified result"
+                obj = json.loads(body)
+                if not isinstance(obj, dict):
+                    raise ValueError("Unexpected response")
+                count = sum(len(v) if isinstance(v, list) else 1 for v in obj.values())
+                evidence[key] = ("RAN", f"Symbols returned={count}")
+                total += count
+            except (ValueError, KeyError, TypeError):
+                evidence[key] = ("BLOCKED", "No usable symbol response")
+    return 0, evidence, f"Overview calls={len(mapping)}, symbols={total}"
 
 
-def dispatch(root, snap, state, tools):
-    rows = snap["files"]
-    v = state["choice"]
-    docs = {x["path"] for x in rows if x["method"] == "text"
-            and x["ext"] in {"md", "markdown", "txt", "rst"}}
-    selected = set(state["policy"]["documents"])
-    if not selected <= docs:
-        raise ValueError("Tài liệu chỉ định phải là văn bản trong phạm vi đã đọc")
-    auto, host = route(v, rows)
-    results = []
-    sources = [f for f in rows if "sha256" in f and f["ext"] in SOURCE]
-    for name in auto:
-        rc, status, note = "N/A", "BLOCKED", "Missing trusted local tool or macOS isolation"
-        exe = tools.get(name)
-        trusted = [Path("/opt/homebrew/bin"), Path("/usr/local/bin"), Path.home()/".local/bin",
-                   Path.home()/"Desktop/AI_DEV_HARNESS/.local/bin",
-                   Path.home()/"AI-DEV/02_DEV_TOOLKIT/skills/audit-code-v1.0/local-tools/bin",
-                   Path.home()/"AI-DEV/02_DEV_TOOLKIT/skills/audit-code-v1.0/local-tools/node_modules/.bin",
-                   Path(__file__).resolve().parents[2]/"bin"]
-        if (sys.platform == "darwin" and exe and Path(exe).is_absolute()
-                and Path(exe).parent in trusted
-                and not Path(exe).resolve().is_relative_to(root)
-                and Path("/usr/bin/sandbox-exec").is_file()):
+def graph(work, path, src, mapping, seconds):
+    with mcp(work, [path, "--ui=false"], seconds) as client:
+        info = json.loads(client.call("index_repository", repo_path=str(src), incremental=False))
+        if info.get("status") != "indexed" or not info.get("project"):
+            raise ValueError("Index not confirmed")
+    return (
+        0,
+        submitted(mapping),
+        f"Batch graph nodes={info.get('nodes', 0)}, edges={info.get('edges', 0)}",
+    )
+
+
+def submitted(mapping):
+    return {k: ("SUBMITTED", "Batch result only") for k in mapping}
+
+
+def context(work, path, rows, seconds):
+    # Only type counts and synthetic IDs are passed, never file content.
+    summary = " ".join(
+        f"{k}={n}" for k, n in sorted(Counter(r["ext"] for r in rows).items()) if k.isalnum()
+    )
+    with mcp(work, [path], seconds) as client:
+        client.call("ctx_index", source="inventory", content="auditfiles inventory " + summary)
+        out = client.call("ctx_search", queries=["auditfiles"])
+        if "auditfiles" not in out.lower():
+            raise ValueError("No index result")
+    return (
+        client.p.returncode,
+        submitted([r["path"] for r in rows]),
+        "Aggregate inventory indexed and queried before EOF",
+    )
+
+
+def command(tool, exe, src, mapping, rows):
+    if tool == "deslop-please":
+        return [exe, "--json"], src
+    if tool == "jscpd":
+        # Drive parser limits from the inputs to prevent a hidden global truncation.
+        return [
+            exe,
+            "--silent",
+            "--reporters",
+            "json",
+            "--output",
+            "out",
+            "--no-gitignore",
+            "--min-lines",
+            "1",
+            "--min-tokens",
+            "5",
+            "--max-lines",
+            str(1 + max(r["lines"] for r in rows)),
+            "--max-size",
+            str(1 + max(r["size"] for r in rows)),
+            src,
+        ], None
+    if tool == "depcruise":
+        return [exe, "--no-config", "--output-type", "json", src], None
+    if tool == "shellcheck":
+        return [exe, "--norc", "-f", "json", *mapping.values()], None
+    if tool == "syft":
+        return [exe, "scan", "dir:" + str(src), "-o", "json", "--quiet"], None
+    raise ValueError("Unknown tool")
+
+
+def other(tool, path, work, src, mapping, rows, seconds):
+    args, cwd = command(tool, path, src, mapping, rows)
+    with run(work, args, seconds, cwd=cwd) as (rc, f):
+        if rc not in (0, 1, 2):
+            return rc, {}, "Execution error"
+        allfiles = submitted(mapping)
+        if tool == "jscpd":
+            report = work / "out/jscpd-report.json"
+            if rc or report.is_symlink() or not report.is_file():
+                return rc, {}, "Missing duplicate report"
+            with report.open() as stream:
+                obj = json.load(stream)
+            n = obj["statistics"]["total"]["sources"]
+            if n != len(mapping):
+                allfiles = {k: ("UNVERIFIED", "Some inputs skipped by parser") for k in mapping}
+            return rc, allfiles, f"Sources={n}, duplicate pairs={len(obj['duplicates'])}"
+        info = json.load(f)
+        if tool == "shellcheck" and rc in (0, 1):
+            stats = Counter(i["file"] for i in info)
+            return (
+                rc,
+                {k: ("RAN", f"Diagnostics={stats[str(f)]}") for k, f in mapping.items()},
+                f"Diagnostics={len(info)}",
+            )
+        if tool == "deslop-please" and rc in (0, 1):
+            return rc, allfiles, f"Maintenance indicators={len(info['diagnostics'])}"
+        if tool == "depcruise" and rc == 0:
+            dep = {str(work / m["source"]): len(m["dependencies"]) for m in info["modules"]}
+            return (
+                rc,
+                {
+                    k: ("RAN", f"Dependencies={dep[str(f)]}")
+                    for k, f in mapping.items()
+                    if str(f) in dep
+                },
+                f"Modules={len(dep)}",
+            )
+        if tool == "syft" and rc == 0:
+            return rc, allfiles, f"Packages found={len(info['artifacts'])}"
+        return rc, {}, "Command did not complete"
+
+
+def links(db, rows, path, work, seconds):
+    """Resolve local links against all in-scope files, never inspect real external targets."""
+    src = work / "links"
+    src.mkdir()
+    (src / "found.txt").touch()
+    n = bad = 0
+    evidence = {}
+    with (src / "index.md").open("w") as out:
+        for r in rows:
+            missing = 0
+            for (target,) in db.execute(
+                "SELECT value FROM facts WHERE path=? AND type='link'", (r["path"],)
+            ):
+                found = db.execute(
+                    "SELECT 1 FROM files WHERE path=? OR (path>=? AND path<?) LIMIT 1",
+                    (target, target + "/", target + "0"),
+                ).fetchone()
+                n += 1
+                if found:
+                    out.write("[local](found.txt)\n")
+                else:
+                    missing += 1
+                    bad += 1
+                    out.write(f"[local](missing-{n}.txt)\n")
+            evidence[r["path"]] = ("RAN", f"Unresolved relative targets={missing}")
+    args = [path, "--offline", "--format", "json", "--no-progress", src / "index.md"]
+    with run(work, args, seconds) as (rc, f):
+        info = json.load(f)
+    if rc not in (0, 2) or info["errors"] != bad:
+        return rc, {}, "Review projected links against inventory"
+    return rc, evidence, f"Relative link projection={n}, unresolved={bad}"
+
+
+def invoke(db, tool, lang, path, rows, root, policy):
+    if not checked_exe(path, root):
+        return "N/A", {}, "Unavailable local tool"
+    if sys.platform != "darwin":
+        return "N/A", {}, "Mac sandbox unavailable"
+    if tool == "context-mode" and not bundled():
+        return "N/A", {}, "Requires isolated bundled context"
+    seconds = timeout(policy, rows, 2 if tool == "serena" else 1)
+    # Short path keeps the private MCP Unix socket within macOS path limits.
+    from scratch import scratch
+
+    with scratch(db) as work:
+        if tool == "context-mode":
+            return context(work, path, rows, seconds)
+        if tool == "lychee":
+            return links(db, rows, path, work, seconds)
+        src = work / "src"
+        mapping = {}
+        for r in rows:
+            key = norm(r["path"])
+            dest = src / key
             try:
-                with tempfile.TemporaryDirectory(prefix="ac-", dir="/private/tmp") as tmp:
-                    work = Path(tmp)
-                    src = work / "src"
-                    files = []
-                    for row in sorted(sources, key=lambda f: f["ext"] not in LANG)[:500]:
-                        if name == "serena" and row["ext"] not in {"py", "ts", "tsx", "js", "jsx"}:
-                            continue
-                        rel = norm(row["path"])
-                        if any(part.startswith(".") for part in Path(rel).parts):
-                            continue
-                        p = root / rel
-                        if p.resolve() != p or p.stat().st_nlink != 1:
-                            continue
-                        raw = read_file(p, p.stat())
-                        if hashlib.sha256(raw).hexdigest() != row["sha256"]:
-                            continue
-                        text = raw.decode("utf-8-sig")
-                        if clean(text) != text:
-                            continue
-                        dest = src / row["path"]
-                        dest.parent.mkdir(parents=True, exist_ok=True)
-                        dest.write_bytes(raw)
-                        files.append(dest)
-                    if files:
-                        rc, status, note = invoke(name, exe, work, src, files)
-                    else:
-                        note = "No eligible sample"
-            except subprocess.TimeoutExpired:
-                note = "Timeout"
-            except (ValueError, TypeError, KeyError, OSError, StopIteration, AttributeError):
-                note = "Tool or sample unavailable"
-        results.append([name, "offline sample <=500", rc, status, note])
-    return dict(documents=sorted(selected if v[5] == "6B" else docs),
-                automatic=results, host=host, snapshot=state["snapshot"])
+                stage_file(root, r, dest)
+                mapping[key] = dest
+            except (ValueError, OSError):
+                continue
+        if not mapping:
+            return "N/A", {}, "No verified copies"
+        if tool == "codebase-memory-mcp":
+            return graph(work, path, src, mapping, seconds)
+        if tool == "serena":
+            return symbols(
+                work,
+                path,
+                src,
+                mapping,
+                lang,
+                seconds,
+                {"14A": 2, "14B": 8, "14C": 16}[policy["choice"][13]],
+            )
+        if tool == "ast-grep":
+            return ast_read(work, path, src, lang, mapping, seconds)
+        return other(tool, path, work, src, mapping, rows, seconds)
+
+
+def summary(db):
+    return [
+        dict(r)
+        for r in db.execute("""SELECT tool,state,count(*) AS inputs
+                    FROM jobs GROUP BY tool,state ORDER BY tool,state""")
+    ]
+
+
+def routing(db, run_dir):
+    p = get(db, "policy")
+    data = dict(
+        automatic=summary(db),
+        host=[dict(r) for r in db.execute("SELECT id,status FROM work WHERE kind='host' ORDER BY id")],
+        platforms=get(db, "platforms", []),
+        choice=p["choice"],
+        revision=get(db, "rev"),
+    )
+    put(run_dir / "state/routes.json", data)
+
+
+def process(db, lookup):
+    pair = db.execute("""SELECT tool,lang FROM jobs WHERE state='PENDING'
+                    ORDER BY tool,lang LIMIT 1""").fetchone()
+    if not pair:
+        with db:
+            setmeta(db, phase="review")
+        return False
+    tool, lang = pair
+    policy = get(db, "policy")
+    root = project(get(db, "root"))
+    rows = db.execute(
+        """SELECT f.* FROM jobs j INDEXED BY pending_jobs JOIN files f ON f.path=j.path
+                    WHERE j.state='PENDING' AND tool=? AND lang=? ORDER BY j.path LIMIT ?""",
+        (tool, lang, policy["batch"]),
+    ).fetchall()
+    start = time.monotonic()
+    try:
+        rc, results, detail = invoke(db, tool, lang, lookup.get(tool), rows, root, policy)
+    except subprocess.TimeoutExpired:
+        rc, results, detail = "N/A", {}, "Timeout, review time budget and retry"
+    except (
+        ValueError,
+        TypeError,
+        AttributeError,
+        KeyError,
+        IndexError,
+        OSError,
+        subprocess.SubprocessError,
+    ) as exc:
+        rc, results, detail = "N/A", {}, f"No confirmed result ({type(exc).__name__})"
+    execution = (
+        "RAN"
+        if results
+        and all(s[0] in {"RAN", "SUBMITTED"} for s in results.values())
+        and len(results) == len(rows)
+        else "PARTIAL"
+        if results
+        else "BLOCKED"
+    )
+    with db:
+        rev = get(db, "rev")
+        bid = db.execute(
+            "INSERT INTO batches(rev,tool,lang,n,state,rc,detail,seconds,at) VALUES(?,?,?,?,?,?,?,?,?)",
+            (
+                rev,
+                tool,
+                lang,
+                len(rows),
+                execution,
+                str(rc),
+                detail,
+                round(time.monotonic() - start, 3),
+                utc(),
+            ),
+        ).lastrowid
+        for r in rows:
+            state, note = results.get(
+                r["path"], ("BLOCKED", detail if not results else "No matching output or input changed")
+            )
+            db.execute(
+                "UPDATE jobs SET batch=?,state=?,detail=? WHERE tool=? AND path=?",
+                (bid, state, note, tool, r["path"]),
+            )
+        setmeta(db, generation=get(db, "generation") + 1)
+    return True

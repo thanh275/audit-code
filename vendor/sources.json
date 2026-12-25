@@ -574,5 +574,141 @@
         "sha256": "ea54c701ad1410bce4b3875c09db284b88cf9ee7801649fbbb7a7dfa1cd43625"
       }
     ]
+  },
+  "pytest": {
+    "version": "9.2.0",
+    "upstream": "https://github.com/pytest-dev/pytest",
+    "license": "MIT",
+    "entries": 90,
+    "prefix": "pytest",
+    "sha256": "e4ed6ce643305b84ca555e21c5c6165385ec8a426e003ccfaed3a33b4f93cbac",
+    "parts": [
+      {
+        "file": "pytest.tar.gz",
+        "sha256": "e4ed6ce643305b84ca555e21c5c6165385ec8a426e003ccfaed3a33b4f93cbac"
+      }
+    ],
+    "package": "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl",
+    "original_sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+    "mode": "python"
+  },
+  "pluggy": {
+    "version": "1.7.0",
+    "upstream": "https://github.com/pytest-dev/pluggy",
+    "license": null,
+    "entries": 19,
+    "prefix": "pluggy",
+    "sha256": "a4009574399b49661652fea239a6211d1a02795b22d6d0635496e70d1142e513",
+    "parts": [
+      {
+        "file": "pluggy.tar.gz",
+        "sha256": "a4009574399b49661652fea239a6211d1a02795b22d6d0635496e70d1142e513"
+      }
+    ],
+    "package": "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl",
+    "original_sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+    "mode": "python"
+  },
+  "iniconfig": {
+    "version": "2.3.1",
+    "upstream": "https://github.com/pytest-dev/iniconfig",
+    "license": "MIT",
+    "entries": 10,
+    "prefix": "iniconfig",
+    "sha256": "2bc4e64f463935c9b2bdc20c294ee6608992c167cc4e500e69a1f9f9880be1ec",
+    "parts": [
+      {
+        "file": "iniconfig.tar.gz",
+        "sha256": "2bc4e64f463935c9b2bdc20c294ee6608992c167cc4e500e69a1f9f9880be1ec"
+      }
+    ],
+    "package": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl",
+    "original_sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+    "mode": "python"
+  },
+  "packaging": {
+    "version": "26.4",
+    "upstream": "https://github.com/pypa/packaging",
+    "license": "Apache-2.0 OR BSD-2-Clause",
+    "entries": 29,
+    "prefix": "packaging",
+    "sha256": "9a7811d3313100ddf5b884d1e87fb4f3105ca08b9646eea9f4a56b7870bcf527",
+    "parts": [
+      {
+        "file": "packaging.tar.gz",
+        "sha256": "9a7811d3313100ddf5b884d1e87fb4f3105ca08b9646eea9f4a56b7870bcf527"
+      }
+    ],
+    "package": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+    "original_sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+    "mode": "python"
+  },
+  "pygments": {
+    "version": "2.21.1",
+    "upstream": "https://github.com/pygments/pygments",
+    "license": "BSD-2-Clause",
+    "entries": 349,
+    "prefix": "pygments",
+    "sha256": "5f859c68d7d43b8fb00e93e4442e3fd27c4086b4daac8d45cf4f0591d9c38b1e",
+    "parts": [
+      {
+        "file": "pygments.tar.gz",
+        "sha256": "5f859c68d7d43b8fb00e93e4442e3fd27c4086b4daac8d45cf4f0591d9c38b1e"
+      }
+    ],
+    "package": "https://files.pythonhosted.org/packages/1e/69/7571ad1e4f4bc84a53d917d18e4cf0b75c2c71b2ee5baeb44637a91c47f6/pygments-2.21.1-py3-none-any.whl",
+    "original_sha256": "25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6",
+    "mode": "python"
+  },
+  "pixelmatch": {
+    "version": "8.0.0",
+    "upstream": "https://github.com/mapbox/pixelmatch",
+    "license": "ISC",
+    "entries": 6,
+    "prefix": "pixelmatch",
+    "sha256": "56724784b6728ff2c1364df1adf99e960b4ef992689e0af778a829db165dfa45",
+    "parts": [
+      {
+        "file": "pixelmatch.tar.gz",
+        "sha256": "56724784b6728ff2c1364df1adf99e960b4ef992689e0af778a829db165dfa45"
+      }
+    ],
+    "package": "https://registry.npmjs.org/pixelmatch/-/pixelmatch-8.0.0.tgz",
+    "original_sha256": "ab59d4c4ec73fbf456c72cbd8200b1529a76142fd9291de72a62ba6e3a845e75",
+    "integrity": "sha512-cIqOLfh5k52us715qf3B3+kTOxZv+WDv77HN7xokLScYQGYQHi4m/ynoDIPpvF2LvCyUJGyvzY64i0QCXtzu1g==",
+    "mode": "node"
+  },
+  "pngjs": {
+    "version": "7.0.0",
+    "upstream": "https://github.com/pngjs/pngjs",
+    "license": "MIT",
+    "entries": 27,
+    "prefix": "pngjs",
+    "sha256": "ae6f41fe68d403dbf9f6339b8f2ed98c09caba9a2987c33087f60b3d3e08161a",
+    "parts": [
+      {
+        "file": "pngjs.tar.gz",
+        "sha256": "ae6f41fe68d403dbf9f6339b8f2ed98c09caba9a2987c33087f60b3d3e08161a"
+      }
+    ],
+    "package": "https://registry.npmjs.org/pngjs/-/pngjs-7.0.0.tgz",
+    "original_sha256": "c4b71873d48a692dd5eeb1dcb62185c7aafe40f2180c7cc7f30ec71e89a080be",
+    "integrity": "sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==",
+    "mode": "node"
+  },
+  "shellcheck": {
+    "version": "0.11.0",
+    "upstream": "https://github.com/koalaman/shellcheck/tree/aac0823e6b58f8a499e856e93738082691cbf212",
+    "license": "GPL-3.0",
+    "entries": 88,
+    "prefix": "shellcheck",
+    "sha256": "958064f6c5e62a40205f5a9bd0bdfcf76c264a810cb84d41462f45c4634f8aea",
+    "parts": [
+      {
+        "file": "shellcheck.tar.gz",
+        "sha256": "958064f6c5e62a40205f5a9bd0bdfcf76c264a810cb84d41462f45c4634f8aea"
+      }
+    ],
+    "commit": "aac0823e6b58f8a499e856e93738082691cbf212"
   }
 }

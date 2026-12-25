@@ -1,13 +1,14 @@
 """Exercise an installed bundle with synthetic inputs. Use a disposable HOME."""
+
 import json
-from pathlib import Path
 import signal
-import sys
 import subprocess
+import sys
 import tempfile
 import tomllib
+from pathlib import Path
 
-root = Path.home() / ".local/share/audit-code/2.0.0"
+root = Path.home() / ".local/share/audit-code/3.0.0"
 cli = root / "bin/audit-code"
 servers = tomllib.loads((root / "mcp.toml").read_text())["mcp_servers"]
 
@@ -21,8 +22,10 @@ def exercise(key, project, filename):
     args = [server["command"], *server.get("args", [])]
     if key == "audit_symbols":
         args.extend(["--project", str(project)])
-    with subprocess.Popen(args, cwd=project, stdin=subprocess.PIPE,
-                          stdout=subprocess.PIPE, text=True) as p:
+    with subprocess.Popen(
+        args, cwd=project, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+    ) as p:
+
         def request(i, method, params):
             msg = dict(jsonrpc="2.0", method=method, params=params)
             if i:
@@ -49,8 +52,15 @@ def exercise(key, project, filename):
         signal.signal(signal.SIGALRM, timeout)
         signal.alarm(100)
         try:
-            request(1, "initialize", dict(protocolVersion="2025-06-18", capabilities={},
-                                          clientInfo=dict(name="sample", version="1")))
+            request(
+                1,
+                "initialize",
+                dict(
+                    protocolVersion="2025-06-18",
+                    capabilities={},
+                    clientInfo=dict(name="sample", version="1"),
+                ),
+            )
             request(None, "notifications/initialized", {})
             assert request(2, "tools/list", {})["tools"]
             if key == "audit_context":
@@ -82,8 +92,10 @@ def exercise(key, project, filename):
 
 
 with tempfile.TemporaryDirectory() as tmp:
-    for name, code in [("main.py", "def samplefn():\n    return 42\n"),
-                       ("main.ts", "export function samplefn() { return 42; }\n")]:
+    for name, code in [
+        ("main.py", "def samplefn():\n    return 42\n"),
+        ("main.ts", "export function samplefn() { return 42; }\n"),
+    ]:
         project = Path(tmp).resolve() / name.split(".")[1]
         project.mkdir()
         (project / ".git").mkdir()
@@ -93,9 +105,30 @@ with tempfile.TemporaryDirectory() as tmp:
         if "--browser" in sys.argv:
             exercise("audit_browser", project, name)
             break
-        path = run(cli, "start", "--root", project, "--choice", "1B", "2A", "3A", "4A", "5A", "6A", "7B", "8B")
+        path = run(
+            cli,
+            "start",
+            "--root",
+            project,
+            "--choice",
+            "1B",
+            "2A",
+            "3A",
+            "4A",
+            "5A",
+            "6A",
+            "7B",
+            "8B",
+            "9B",
+            "10A",
+            "11B",
+            "12A",
+            "13C",
+            "14B",
+            "15C",
+        )
         run(cli, "render", "--run", path)
-        assert json.loads(run(cli, "validate", "--run", path))["verified_outputs"] == 14
+        assert json.loads(run(cli, "validate", "--run", path))["verified_outputs"] == 24
         print("Reports", name, "OK", flush=True)
         if name.endswith(".py"):
             exercise("audit_graph", project, name)
@@ -106,17 +139,44 @@ with tempfile.TemporaryDirectory() as tmp:
 if "--browser" in sys.argv:
     # Exercise automatic dispatch outside the outer installer sandbox.
     with tempfile.TemporaryDirectory() as tmp:
-        for ext, code in [("py", "def samplefn():\n    return 42\n"),
-                          ("ts", "export function samplefn() { return 42; }\n")]:
+        for ext, code in [
+            ("py", "def samplefn():\n    return 42\n"),
+            ("ts", "export function samplefn() { return 42; }\n"),
+        ]:
             project = Path(tmp).resolve() / ext
             project.mkdir()
             (project / ("example." + ext)).write_text(code)
-            path = Path(run(cli, "start", "--root", project, "--choice",
-                            "1B", "2A", "3A", "4B", "5A", "6A", "7B", "8C"))
+            path = Path(
+                run(
+                    cli,
+                    "start",
+                    "--root",
+                    project,
+                    "--choice",
+                    "1B",
+                    "2A",
+                    "3A",
+                    "4B",
+                    "5A",
+                    "6A",
+                    "7B",
+                    "8C",
+                    "9B",
+                    "10A",
+                    "11B",
+                    "12A",
+                    "13C",
+                    "14B",
+                    "15C",
+                )
+            )
             routes = json.loads((path / "state/routes.json").read_text())
-            assert {r[0] for r in routes["automatic"] if r[3] == "RAN"} == {
-                "codebase-memory-mcp", "serena", "ast-grep"}, routes
+            assert {
+                r["tool"]
+                for r in routes["automatic"]
+                if r["state"] in ("RAN", "SUBMITTED") and r["inputs"] == 1
+            } == {"codebase-memory-mcp", "serena", "ast-grep"}, routes
             assert not routes["host"] and len(list(project.iterdir())) == 1
             run(cli, "render", "--run", path)
-            assert json.loads(run(cli, "validate", "--run", path))["verified_outputs"] == 14
+            assert json.loads(run(cli, "validate", "--run", path))["verified_outputs"] == 24
             print("Automatic routing", ext, "OK", flush=True)

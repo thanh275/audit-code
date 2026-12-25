@@ -25,3 +25,22 @@ remain applicable. The original code license does not override those terms.
 
 Bản 1.1.0 giữ giấy phép riêng của từng thành phần. Giữ kèm các thông báo
 trong gói nguồn và bộ chạy. Xem docs/COMPONENTS.md và licenses/Chromium/.
+
+Version 3.0.0 also includes separately licensed software.
+
+ShellCheck 0.11.0 is distributed separately under GPL version 3.
+The complete source tree (including its build scripts) for the matching
+release is vendor/shellcheck.tar.gz. See its LICENSE and ShellCheck.cabal.
+The unmodified standalone arm64 distribution includes LICENSE.txt and README.txt.
+Source commit aac0823e6b58f8a499e856e93738082691cbf212.
+
+pytest, pluggy and iniconfig retain their MIT licenses. Packaging retains
+its Apache-2.0 OR BSD-2-Clause license and Pygments retains its BSD-2-Clause
+license. Pixelmatch retains the ISC license and pngjs the MIT license.
+Original copyright, attribution and license texts accompany each module.
+The original package URLs, exact versions and hashes are recorded in
+vendor/sources.json. Additional notices remain with each component.
+
+Bản 3.0.0 giữ nguyên giấy phép và thông báo riêng của từng gói.
+Xem danh mục trong docs/COMPONENTS.md, mã nguồn và giấy phép trong
+vendor/, bản chạy cùng thông báo đi kèm trong offline/.

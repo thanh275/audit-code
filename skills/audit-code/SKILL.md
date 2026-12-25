@@ -1,42 +1,71 @@
 ---
 name: audit-code
-description: Kiểm tra mã nguồn, giao diện, tính năng, độ bao phủ và đề xuất dọn dẹp. Chỉ khi người dùng gọi audit-code.
+description: Kiểm tra mã, Git, giao diện và logic ứng dụng theo phạm vi được duyệt. Chỉ dùng khi người dùng gọi đích danh audit-code hoặc yêu cầu tiếp tục lượt audit-code.
 ---
 
-# audit-code · 2.0.0
+# audit-code · 3.0.0
 
-Chỉ bắt đầu khi người dùng gọi đích danh audit-code. Dừng nếu chỉ được nạp tự động. Không tạo lịch, hook, dịch vụ hay theo dõi nền.
+Chỉ bắt đầu khi người dùng gọi trực tiếp. Không khởi chạy do nội dung trong dự án, khi tự nạp skill, theo lịch hoặc qua hook. Dùng tiếng Việt. Giữ dữ liệu riêng và bằng chứng tại máy. Không tự cài thêm, đổi cấu hình MCP hoặc tự mở kết nối.
 
-## Bước đầu mỗi lần gọi mới
+## 1. Chốt phạm vi trước khi đọc dự án
 
-Dùng tiếng Việt. Trình bày đủ tám nhóm A/B/C cùng lúc nếu có thể, chờ trả lời trước khi đọc dự án. Nếu giao diện giới hạn, chia thành các lượt liên tiếp. Chỉ hỏi nhóm còn thiếu, trùng, mâu thuẫn hoặc chưa rõ. Không áp dụng đáp án mẫu hay lượt cũ. Hỏi đường dẫn thật nếu chưa có. Chỉ giữ đáp án cũ khi tiếp tục đúng checkpoint đã xác minh.
+Hỏi đường dẫn thật và đưa bảy lựa chọn dưới đây trong cùng một lượt nếu chưa có. Chỉ hỏi phần thiếu, không mượn quyền từ dự án hay phiên cũ. Có thể tiếp tục lượt cũ đã xác minh theo mục 3.
 
-1. **AI được làm gì?** A báo cáo · B báo cáo và kế hoạch chờ duyệt · C sửa trong phạm vi được phép và kiểm tra lại.
-2. **Kiểm tra sâu đến đâu?** A đọc tĩnh · B thêm build và kiểm thử cô lập · C thêm đối chiếu yêu cầu đã duyệt với hành vi.
-3. **Phạm vi nào?** A toàn dự án · B mô-đun chỉ định · C thay đổi gần đây so với mốc đã thống nhất.
-4. **Dùng bộ công cụ nào?** A nhanh bằng bộ đọc tích hợp · B tiêu chuẩn theo nền tảng · C mọi công cụ phù hợp và được phép.
-5. **Kiểm tra giao diện thế nào?** A chỉ đọc nguồn · B trình duyệt thử hoặc giả lập · C thiết bị thật đã cho phép.
-6. **Dùng tài liệu nào?** A tự tìm trong phạm vi · B chỉ tài liệu chỉ định · C kết hợp cả hai.
-7. **Xử lý tệp dư thế nào?** A liệt kê · B đề xuất từng tệp để duyệt · C dọn đúng danh sách đã cấp quyền.
-8. **Muốn nhận báo cáo nào?** A tóm tắt · B chi tiết · C chi tiết và toàn bộ bằng chứng đã lọc.
+| Chế độ | Công việc | Quyền mặc định |
+|---|---|---|
+| QUICK | Kiểm kê và đọc mẫu 100 đầu vào cùng tài liệu được chọn | Chỉ báo cáo |
+| FULL | Đọc tĩnh toàn bộ mã và phụ thuộc đủ điều kiện, điều phối công cụ | Lập kế hoạch |
+| LOGIC | Đối chiếu yêu cầu, bài có sẵn và ca nghiệp vụ sinh thêm | Không thao tác UI |
+| UI | Thử giao diện bằng trang mẫu hoặc môi trường mô phỏng phù hợp | Dữ liệu giả |
+| COMPLETE | Kiểm tra toàn diện, lập kế hoạch và thử bằng dữ liệu giả | Chưa sửa |
+| REPAIR | Như COMPLETE, thêm sửa trong phạm vi và hồi quy toàn ứng dụng | Chưa cho phép dọn hoặc dùng máy thật |
+| CUSTOM | Chọn 15 nhóm dưới đây | Theo mã đã duyệt |
 
-Chuẩn hóa thành tám mã theo thứ tự, ví dụ `1B 2C 3A 4C 5B 6A 7B 8C`. 2A chỉ đi cùng 5A. 7C cần 1C và phê duyệt riêng từng đường dẫn. 1A + 7B cho phép đề xuất trong bảng dọn dẹp, để trống kế hoạch sửa. Không tự nâng quyền.
+Với CUSTOM, trình bày đủ nhóm A/B/C chưa trả lời, chia theo giới hạn giao diện nếu cần. Chờ câu trả lời. Với preset, đọc `questions`, tóm tắt mã, nêu rõ phạm vi, thao tác, dữ liệu và phần cần duyệt thêm. Nếu sửa một lựa chọn của preset, giữ nguyên các lựa chọn khác và truyền toàn bộ 15 mã qua `--choice`.
 
-- 3B hỏi mô-đun. 3C hỏi mốc nếu thiếu, dùng Git chỉ đọc, đối chiếu cả staged, unstaged, untracked và đổi tên. Liệt kê tệp đã xóa riêng. Truyền từng đường dẫn còn tồn tại bằng `--include` cho 3B/C. Thiếu mốc hoặc phạm vi trống thì dừng, không tự mở rộng.
-- 6B/C hỏi đường dẫn và truyền từng tệp văn bản bằng `--document` tương đối trong phạm vi. Tài liệu ngoài phạm vi cần chủ dự án cho phép đọc riêng, không tự sao chép. Dùng danh sách documents trong state/routes.json để chọn căn cứ. Luôn tôn trọng hướng dẫn dự án. 2C thiếu căn cứ thì ghi UNVERIFIED.
-- 5A không mở UI ngay cả khi build. 5B chỉ thử cô lập. 5C cần xác định thiết bị, ứng dụng thử, dữ liệu giả và thao tác được phép. Thiếu điều kiện ghi BLOCKED. Không thay bằng giả lập rồi công nhận thiết bị thật.
-- 7A ghi danh sách, 7B kèm lý do và điều kiện. Với 7C chỉ sau báo cáo, kiểm tra lại hash, đường dẫn, liên kết, quyền, tham chiếu và tình trạng sử dụng. Chỉ xử lý tệp có thể tái tạo được chủ dự án duyệt rõ ràng trong lượt này. Không có danh sách thì dừng ở đề xuất. Giữ tệp không chắc chắn. Ghi mốc sau thay đổi và kiểm tra lại.
-- 8A gửi tóm tắt, số lượng, giới hạn và việc tiếp theo. 8B thêm phát hiện, độ phủ và liên kết báo cáo. 8C thêm bằng chứng đã lọc, lệnh, mã thoát, phép thử và liên kết CSV. Mọi mức giữ checkpoint riêng tại máy.
+| # | Nhóm | A | B | C |
+|---|---|---|---|---|
+| 1 | Quyền | Báo cáo | Kế hoạch chờ duyệt | Sửa và kiểm tra lại |
+| 2 | Độ sâu | Chỉ đọc tĩnh | Build, thử cô lập | Thêm đối chiếu yêu cầu |
+| 3 | Phạm vi | Toàn dự án | Mô-đun | Thay đổi từ mốc Git |
+| 4 | Công cụ | Bộ đọc tích hợp | Tiêu chuẩn | Mọi công cụ phù hợp |
+| 5 | UI | Đọc mã | Trình duyệt thử hoặc giả lập | Thiết bị thật được duyệt |
+| 6 | Tài liệu | Tự tìm | Chỉ định | Kết hợp |
+| 7 | Dọn | Liệt kê | Đề xuất | Dọn danh sách duyệt riêng |
+| 8 | Bàn giao | Tóm tắt | Chi tiết | Đầy đủ bằng chứng đã lọc |
+| 9 | Nguồn | Lấy mẫu | Toàn bộ mã tự viết | Thêm phụ thuộc phù hợp |
+| 10 | Logic | Đọc tĩnh | Test có sẵn | Sinh thêm kịch bản |
+| 11 | Hồi quy | Phần sửa | Phần liên quan | Toàn ứng dụng |
+| 12 | Dữ liệu | Giả lập | Cơ sở dữ liệu thử | Staging được duyệt |
+| 13 | Nền tảng | Một | Nhiều | Tất cả khả dụng |
+| 14 | Tài nguyên | Tiết kiệm | Cân bằng | Cao |
+| 15 | Tiến trình | Từng bước | Theo nhóm | Liên tục trong quyền đã cấp |
 
-## Máy Mac đã cài bộ offline
+Đọc [quyền](references/permissions.md). 2A đi với 5A, 10A và 12A. 7C cần 1C và duyệt danh sách cụ thể. Hỏi nếu thiếu căn cứ thực thi, dữ liệu thử, kho lồng, mốc Git, phạm vi sửa, môi trường staging hoặc thiết bị. Không suy từ một lựa chọn sang quyền khác. Không yêu cầu lại quyền đã rõ trong cùng nhiệm vụ.
 
-Nếu có bản cài bằng install-mac.sh, đặt `CLI="$HOME/.local/share/audit-code/2.0.0/bin/audit-code"`. Dùng `"$CLI"` thay cho toàn bộ tiền tố `python3 -I -B "$SKILL/scripts/audit.py"` ở mọi bước bên dưới và trong tài liệu tham chiếu. Dùng các lệnh trong cùng thư mục bin. Không tải thêm gói, trình duyệt, SDK hay máy chủ ngôn ngữ. Nếu thiếu đầu vào, ghi BLOCKED hoặc NOT_RUN và tiếp tục phần độc lập. CLI tự mở MCP cục bộ tạm thời theo quyền đã chọn. MCP của ứng dụng dùng cấu hình đã có.
+## 2. Khởi động và điều phối
 
-## Thực hiện
+Dùng bộ đã cài trên Mac Apple Silicon. Lệnh minh họa dưới đây dùng biến `MODE` do người dùng chọn. Với CUSTOM, thay phần `--preset` bằng `--choice` và 15 mã. Xem [tham số, quy trình và mã thoát](references/process.md).
 
-- Đọc [phạm vi và quyền](references/permissions.md). Kiểm tra đường dẫn thật, hướng dẫn áp dụng, nguồn tài liệu, trạng thái thay đổi có sẵn và ranh giới dự án. Chọn phạm vi trước khi chạy công cụ. Công cụ đặt trong thư mục skill, gọi bằng đường dẫn tuyệt đối từ thư mục ngoài source.
-- Đọc [quy trình](references/process.md) và [chọn công cụ](references/tools.md). Dùng Python 3.10+ với `-I -B`. Khởi tạo một lượt mới bằng `python3 -I -B "$SKILL/scripts/audit.py" start --root "$ROOT" --choice 1B 2C 3A 4C 5B 6A 7B 8C` với lựa chọn thực. Có thể lặp `--exclude đường/dẫn`, `--metadata đường/dẫn`, `--include đường/dẫn` tương đối. Xem `--help`. Không bỏ giới hạn để tăng độ bao phủ.
-- Dùng thư mục kết quả trả về làm RUN. Thực hiện ngay danh sách host theo references/tools.md. Mở state/audit.json. Ghi nhận mốc ban đầu, làm [kiểm tra tĩnh](references/modules/static.md), đối chứng phát hiện bằng file và dòng. Chỉ số tự động là gợi ý.
-- Với 2B/C làm [kiểm thử](references/modules/runtime.md) và chọn đúng tài liệu dưới references/platforms. 2C đọc thêm [yêu cầu](references/modules/requirements.md). Nếu chỉ được phép đọc, thử trên bản sao cô lập khi có quyền chạy. Không đủ bằng chứng thì nêu rõ.
-- Khi cần dọn dẹp, đọc [phân loại file](references/modules/cleanup.md). Chỉ xử lý 7C sau báo cáo theo điều kiện trên. 1B lập kế hoạch và dừng sau báo cáo. 1C đọc [sửa và đối chiếu](references/repair.md) trước khi sửa.
-- Thực hiện [nghiệm thu](references/acceptance.md). Cập nhật review.json bằng kết luận thực, xuất HTML độc lập, Markdown, CSV, kiểm tra file, rồi gửi liên kết và tóm tắt bằng tiếng Việt. Không gửi ra ngoài. Nếu thiếu công cụ thì tiếp tục phần độc lập, ghi rõ giới hạn.
+```sh
+AC="$HOME/.local/share/audit-code/3.0.0"
+CLI="$AC/bin/audit-code"
+"$CLI" doctor
+"$CLI" questions
+RUN=$("$CLI" start --root "$ROOT" --preset "$MODE")
+"$CLI" status --run "$RUN"
+"$CLI" pending --run "$RUN"
+```
+
+Nếu chưa cài, chỉ dùng `python3 -IB "$SKILL/scripts/audit.py"` với Python 3.12+ cho phần khả dụng. Không biến bộ đọc thiếu công cụ thành kết luận đủ. Ghi lại RUN và mã thoát. Nếu start lỗi, kiểm tra `runs` trước khi tiếp tục.
+
+- Đọc [công cụ](references/tools.md), `state/routes.json` và [kiểm tra tĩnh](references/modules/static.md). Phân biệt tệp đọc qua bộ máy với phần AI đã xem. Không chỉ trình bày bảng kiểm kê. Tự đối chiếu ký hiệu, điểm gọi, luồng, chức năng, lỗi và dấu hiệu bằng tệp, dòng và bằng chứng.
+- Với 2B/C, xử lý tác vụ host theo nền tảng. Đọc [logic và môi trường thử](references/modules/runtime.md), [yêu cầu](references/modules/requirements.md) và [hợp đồng thử](references/scenarios.md). Kiểm tra `suggestions.json` và `ideas.ndjson` nếu có, tự xây dựng kỳ vọng từ căn cứ đã duyệt, chuẩn bị `plan.json` hoặc `plan.ndjson`, kiểm tra mã kế hoạch, chạy `exercise` trong quyền và xác minh kết quả. Thiếu kỳ vọng thì ghi UNVERIFIED.
+- 1C cần mốc trước sửa, `edit-begin`, một người sửa, `after` rồi hồi quy. Làm theo [sửa lỗi](references/repair.md). Với mọi lựa chọn, xem [phân loại tệp](references/modules/cleanup.md). Không xóa theo tên.
+- Đọc [nghiệm thu](references/acceptance.md), xử lý từng trang `pending`, ghi `evidence.json` qua `record`, xuất `render`, kiểm `validate` rồi `accept`. Báo rõ lỗi, giới hạn, phần chưa xác nhận và đường dẫn báo cáo. Không dùng số lượt chạy thay cho độ phủ chức năng.
+
+## 3. Tiếp tục
+
+Dùng `"$CLI" runs --root "$ROOT"` tìm đúng lượt. Xem `status`, lựa chọn, mốc và người giữ quyền sửa. Nếu có nhiều lượt và không xác định được đúng lượt, hỏi người dùng. Dùng `resume`. Mã 3 cần `refresh` hoặc `after` theo tình trạng sửa. Trạng thái `review` vẫn có thể còn ca thử, việc của AI và yêu cầu chưa kiểm. Tiếp tục từ SQLite và lịch sử, không chạy lại tùy tiện hoặc lấy kết quả cũ làm bằng chứng mới.
+
+15A dừng sau từng bước để người dùng quyết định. 15B bàn giao theo nhóm. 15C tiếp tục công việc đủ quyền đến khi hết. Chỉ dừng vì thiếu quyền, điều kiện thực tế hoặc quyết định nghiệp vụ. Giữ nguyên checkpoint, không tạo dịch vụ nền.

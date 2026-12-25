@@ -2,7 +2,7 @@
 
 [Tiếng Việt](#tiếng-việt) · [Install](OFFLINE.md) · [Hashes and exclusions](../vendor/sources.json)
 
-29 snapshots from 28 upstream repositories. Playwright Test and Playwright MCP use different Playwright revisions. Each entry is a local archive, including license notices. **R** means runtime or library included. **S** means source only. **M** marks an MCP server with a runtime. The manifest records commit IDs, counts, hashes and omitted categories. Archive names below are valid arguments for `restore.py --only`.
+37 source snapshots from 36 projects, with 27,601 files and links. Playwright Test and Playwright MCP use different Playwright revisions. Each entry is a local archive, including license notices. **R** means runtime or library included. **S** means source only. **M** marks an MCP server with a runtime. The manifest records commits or distribution URLs, counts, hashes and selected exclusions. Archive names below are valid arguments for `restore.py --only`.
 
 | Archive | Version | Mode | Files and links | Upstream |
 |---|---|---|---:|---|
@@ -35,17 +35,38 @@
 | syft | v1.58.0 | R | 1016 | [anchore/syft](https://github.com/anchore/syft/tree/0849d9ac0695f61ecbfa508ae7371db90d35ddea) |
 | tree-sitter | v0.27.2 | R | 398 | [tree-sitter/tree-sitter](https://github.com/tree-sitter/tree-sitter/tree/3fb7be49145acfb07e33b61ed5689e2b6771b2e9) |
 | typescript-language-server | v5.1.3 | R | 138 | [typescript-language-server/typescript-language-server](https://github.com/typescript-language-server/typescript-language-server/tree/b999e07c8e6bcca53bf1610d3722d2913f515a62) |
+| pytest | 9.2.0 | R | 90 | [pytest-dev/pytest](https://github.com/pytest-dev/pytest) |
+| pluggy | 1.7.0 | R | 19 | [pytest-dev/pluggy](https://github.com/pytest-dev/pluggy) |
+| iniconfig | 2.3.1 | R | 10 | [pytest-dev/iniconfig](https://github.com/pytest-dev/iniconfig) |
+| packaging | 26.4 | R | 29 | [pypa/packaging](https://github.com/pypa/packaging) |
+| pygments | 2.21.1 | R | 349 | [pygments/pygments](https://github.com/pygments/pygments) |
+| pixelmatch | 8.0.0 | R | 6 | [mapbox/pixelmatch](https://github.com/mapbox/pixelmatch) |
+| pngjs | 7.0.0 | R | 27 | [pngjs/pngjs](https://github.com/pngjs/pngjs) |
+| shellcheck | 0.11.0 | R | 88 | [koalaman/shellcheck](https://github.com/koalaman/shellcheck/tree/aac0823e6b58f8a499e856e93738082691cbf212) |
 
 The first two archives retain the original trees. Added snapshots focus on build and runtime source. They omit selected tests, fixtures, logs, secrets or key examples, promotional media and prebuilt assets. The Lighthouse hosted viewer and associated online examples are excluded. The malcontent snapshot omits TTC-CERT, YARAForge and php-malware rule sets with missing or mixed redistribution terms. Preserve individual licenses. Context Mode uses Elastic License 2.0. See its LICENSE before use, including limits on managed services. These are source snapshots, without upstream Git history. Optional projects may need their own build dependencies.
 
 The Mac payload includes CPython 3.12.16 (python-build-standalone 20261124), Node.js 24.24.0 and Chromium Mac_Arm revision 1782095. [Chromium license](../licenses/Chromium/LICENSE) · [Build revisions](../licenses/Chromium/REVISIONS) · [JavaScript lock](../offline/package-lock.json) · [MCP lock](../offline/mcp-package-lock.json) · [Python packages](../offline/python-packages.txt). Component license files remain in the runtime, packages and archives.
 
+### V3 packages
+
+Four MCP runtimes, 26 other executable or library snapshots and seven source-only snapshots are included. The two Playwright entries come from a single project. Python sources come from pinned universal wheels for macOS with Python 3.12. The complete published modules and license texts are retained. The two JavaScript modules are the published npm package contents. Packaging copies these source files into separate directories without installation hooks. The installer verifies hashes and does not access package registries.
+
+The [ShellCheck arm64 release](https://github.com/koalaman/shellcheck/releases/tag/v0.11.0) is a separate program with a matching [source tree and build scripts](../vendor/shellcheck.tar.gz). See its [license](https://github.com/koalaman/shellcheck/blob/v0.11.0/LICENSE). Use the binary directly after installation. Rebuilding the optional upstream projects may require external compilers and build dependencies. [V3 tool decisions](SELECTION.md) and [notices](../NOTICE) describe the scope.
+
 ## Tiếng Việt
 
 [English](#english) · [Cài đặt](OFFLINE.md#tiếng-việt)
 
-Bảng trên có 29 gói nguồn từ 28 repo, gồm hai bản Playwright. Mỗi tên ở cột đầu dùng được với `restore.py --only`. **M** có máy chủ MCP chạy được, **R** kèm bản chạy hoặc thư viện, **S** chỉ có mã nguồn. Tổng số gồm tệp và liên kết. Xem [danh mục](../vendor/sources.json) để tra commit, SHA-256 và số mục loại theo từng nhóm.
+Bảng trên có 37 gói nguồn từ 36 dự án, 27.601 tệp và liên kết, gồm hai bản Playwright. Mỗi tên ở cột đầu dùng được với `restore.py --only`. **M** có máy chủ MCP chạy được, **R** kèm bản chạy hoặc thư viện, **S** chỉ có mã nguồn. Tổng số gồm tệp và liên kết. Xem [danh mục](../vendor/sources.json) để tra commit, SHA-256 và số mục loại theo từng nhóm.
 
 Hai gói ban đầu giữ nguyên cây nguồn. Các gói bổ sung tập trung vào mã build và mã chạy. Đã loại một số kiểm thử, dữ liệu mẫu, nhật ký, ví dụ chứa khóa, ảnh quảng bá và tệp dựng sẵn. Không kèm trình xem trực tuyến của Lighthouse. Bản malcontent bỏ các bộ quy tắc TTC-CERT, YARAForge và php-malware có điều kiện phân phối chưa rõ hoặc hỗn hợp. Không kèm lịch sử Git. Giữ nguyên giấy phép riêng. Context Mode dùng Elastic License 2.0 có giới hạn về dịch vụ được quản lý.
 
 Bộ Mac kèm CPython 3.12.16, Node.js 24.24.0 và Chromium Mac_Arm 1782095. Giấy phép nằm trong gói nguồn, thư viện và thư mục licenses. Các dự án tùy chọn có thể cần thêm công cụ riêng để build.
+
+
+### Gói V3
+
+Bốn MCP, 26 gói chạy hoặc thư viện khác và bảy gói chỉ có mã nguồn. Hai phiên bản Playwright cùng một dự án. Các gói Python giữ mô-đun nguồn trong wheel thuần Python, chạy bằng Python 3.12 đi kèm. Hai gói JavaScript giữ nội dung bản phân phối npm. Mỗi gói có thông báo và giấy phép đi kèm. Bộ cài kiểm tra mã băm và chép mô-đun tại máy, không gọi trình cài trực tuyến.
+
+Có [bản chạy ShellCheck arm64](https://github.com/koalaman/shellcheck/releases/tag/v0.11.0) cùng [mã nguồn và lệnh build](../vendor/shellcheck.tar.gz) đúng bản, giữ [giấy phép riêng](https://github.com/koalaman/shellcheck/blob/v0.11.0/LICENSE). Có thể dùng bản chạy ngay khi cài. Dựng lại dự án bên thứ ba có thể cần trình biên dịch và phụ thuộc build riêng. Xem [các công cụ đã cân nhắc](SELECTION.md#tiếng-việt) và [thông báo](../NOTICE).

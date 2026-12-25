@@ -1,9 +1,9 @@
-# Phân loại file, chỉ đề xuất
-Ghi mỗi file một dòng. Tính kích thước logic, thời điểm, nguồn tạo, nơi đang tham chiếu, bản tương ứng và lý do. So hash chính xác cho bản trùng được phép đọc. Kiểm tra script, launcher, manifest, đường dẫn tương đối, giao diện, cấu hình, liên kết động và chính sách lưu. Tách bốn nhóm.
-- DỌN: có thể sinh lại, không cần cho phiên đang hoạt động và không phải bằng chứng duy nhất. Ví dụ metadata Finder và cache biên dịch có mã nguồn gốc. Nêu điều kiện còn phải kiểm tra khi dọn.
-- LƯU TRỮ: báo cáo cũ có giá trị lịch sử. Chỉ đề xuất chuyển sau khi xác nhận không còn liên kết, có bản thay thế, không phá manifest hoặc biên nhận.
-- GIỮ: tài liệu hiện hành, phụ thuộc đã biết, worktree, bản chuẩn, bản sao khôi phục, lịch sử có tranh chấp.
-- XEM LẠI: chưa xác định quyền sở hữu, nguồn tạo, nhu cầu hay trạng thái sử dụng. Không đếm vào dung lượng có thể dọn.
-Không gắn nhãn dọn chỉ dựa vào tuổi file, tên, không có tham chiếu tĩnh hoặc không được Git theo dõi. Tách kích thước logic khỏi dung lượng có thể thu hồi. Không tạo lệnh xóa tự động.
+# AUD-24 · Phân loại tệp
 
-7C là bước riêng sau báo cáo theo điều kiện trong SKILL.md. Chỉ 1C và danh sách tệp được duyệt rõ ràng mới cho phép dọn.
+Dùng kiểm kê và `17_DON_DEP.csv`. Phân loại mã dùng thật, tệp sinh lại được, cache, báo cáo cũ, bản trùng, tài liệu chưa thay thế và phần không rõ. Xem nơi tham chiếu, Git, kích thước, ngày sửa, cách tái tạo, đường dẫn và nhu cầu lưu trữ. Báo cáo, prompt, dữ liệu người dùng và thứ trông cũ không tự trở thành rác.
+
+- 7A liệt kê. 7B thêm lý do, rủi ro và khuyến nghị. 7C cần 1C, kiểm `render` và `validate` rồi đề nghị danh sách tệp cụ thể. Không tự chấp thuận.
+- Chỉ di chuyển .DS_Store có chữ ký đúng hoặc .pyc trong __pycache__ có file .py tương ứng. Không di chuyển tệp Git quản lý, kho chưa rõ, liên kết, tệp ngoài phạm vi, PROJECTS, báo cáo hay mã nguồn. Dữ liệu và sản phẩm khác phải giữ lại.
+- Gọi `cleanup-plan --run "$RUN" --file .DS_Store` và lặp --file. Đối chiếu đường dẫn, hash, dung lượng với danh sách được duyệt. Chỉ sau khi có quyền đúng danh sách, gọi `quarantine --run "$RUN" --approve "$DIGEST"` với mã của đề xuất. Thay đổi giữa hai bước thì dừng và kiểm tra lại. Không giữ khóa edit-begin khi dọn.
+- Tệp đi vào `RUN/quarantine-...` cùng receipt.json, không xóa vĩnh viễn. Nếu bị ngắt, kiểm tra những đường dẫn đã di chuyển, chạy refresh trước khi lập danh sách mới. Dùng resume, đối chiếu và nghiệm thu lại. Không tự xóa checkpoint, lịch sử hay vùng cách ly.
+- Mỗi lô tạo bản sao dùng một lần. Kết thúc hoặc mở lại lượt sẽ kiểm dấu sở hữu và dọn thư mục tạm riêng của lô đó. Nếu dấu, inode hoặc quyền khác thì dừng để rà soát, không quét và xóa thư mục tạm chung.

@@ -4,7 +4,7 @@ umask 077
 root=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd -P)
 r="$root/runtime"
 export PATH="$root/bin:$r/bin:$r/js/node_modules/.bin:$r/python/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-export NODE_PATH="$r/js/node_modules" SYFT_CHECK_FOR_APP_UPDATE=false
+export NODE_PATH="$r/js/node_modules:$root/engines/js" SYFT_CHECK_FOR_APP_UPDATE=false
 export UV_OFFLINE=1 PIP_NO_INDEX=1 npm_config_offline=true PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 export CHROME_PATH="$root/browser/chrome-mac/Chromium.app/Contents/MacOS/Chromium"
 unset NODE_OPTIONS PYTHONPATH PYTHONHOME
@@ -12,7 +12,7 @@ case "${0##*/}" in
     audit-code) export AUDIT_CODE_BUNDLED=1; exec "$r/python/bin/python3" -I -B "$root/skill/scripts/audit.py" "$@" ;;
     codebase-memory-mcp)
         if [ "${AUDIT_SAMPLE:-}" != 1 ]; then
-            export CBM_CACHE_DIR="$root/state/graph" CBM_RUNTIME_DIR="$HOME/.ac-ipc-200"
+            export CBM_CACHE_DIR="$root/state/graph" CBM_RUNTIME_DIR="$HOME/.ac-ipc-300"
         else
             export CBM_CACHE_DIR="$HOME/cache" CBM_RUNTIME_DIR="$HOME"
         fi
@@ -20,7 +20,7 @@ case "${0##*/}" in
         [ ! -L "$CBM_RUNTIME_DIR" ] || exit 1
         exec "$r/bin/codebase-memory-mcp" "$@" ;;
     serena)
-        export SERENA_HOME="$root/state/serena"
+        export SERENA_HOME="$root/state/serena" SERENA_USAGE_REPORTING=false
         if [ "${AUDIT_SAMPLE:-}" = 1 ]; then
             mkdir -m 700 "$HOME/.serena"
             cp "$SERENA_HOME/serena_config.yml" "$HOME/.serena/"
@@ -31,10 +31,24 @@ case "${0##*/}" in
         fi
         exec "$r/python/bin/python3" -I -B "$root/bin/serena_main.py" "$@" ;;
     context-mode)
-        export HOME="$root/state/context"
+        if [ "${AUDIT_SAMPLE:-}" != 1 ]; then export HOME="$root/state/context"; fi
         exec "$r/bin/node" "$root/extra/node_modules/context-mode/server.mjs" --agent codex "$@" ;;
     playwright-mcp)
-        exec "$r/bin/node" "$root/extra/node_modules/@playwright/mcp/cli.js" --isolated --headless --sandbox --executable-path "$CHROME_PATH" --output-dir "$root/state/browser" "$@" ;;
+        out="$root/state/browser"
+        if [ "${AUDIT_SAMPLE:-}" = 1 ]; then out="$HOME/results"; fi
+        exec "$r/bin/node" "$root/extra/node_modules/@playwright/mcp/cli.js" --isolated --headless --sandbox --executable-path "$CHROME_PATH" --output-dir "$out" "$@" ;;
+    pytest)
+        export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+        unset PYTEST_ADDOPTS PYTEST_PLUGINS
+        exec "$r/python/bin/python3" -IB -c '
+from pathlib import Path
+import sys
+base = Path(sys.argv.pop(1))
+sys.path[:0] = [str(base / n) for n in ("pytest", "pluggy", "iniconfig", "packaging", "pygments")]
+import pytest
+sys.exit(pytest.main())
+' "$root/engines/python" "$@" ;;
+    shellcheck) exec "$root/engines/shellcheck" "$@" ;;
     node|ast-grep|tree-sitter|rg|gitleaks|syft|lychee|deslop-please)
         exec "$r/bin/${0##*/}" "$@" ;;
     jscpd|knip|depcruise|playwright|lighthouse|tsc|pyright|pyright-langserver|typescript-language-server)

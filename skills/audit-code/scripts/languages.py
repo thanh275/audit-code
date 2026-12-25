@@ -1,0 +1,35 @@
+"""Extension aliases and root nodes tested against the bundled ast-grep 0.51.3 grammars."""
+
+# Ignore actual environment files regardless of editor associations.
+PARSERS = {
+    "bash": ("program", "bash bats cgi command fcgi ksh sh tmux tool zsh"),
+    "c": ("translation_unit", "c h"),
+    "cpp": ("translation_unit", "cc hpp cpp c++ hh cxx cu ino"),
+    "csharp": ("compilation_unit", "cs"),
+    "css": ("stylesheet", "css scss"),
+    "dart": ("source_file", "dart"),
+    "elixir": ("source", "ex exs"),
+    "go": ("source_file", "go"),
+    "haskell": ("haskell", "hs"),
+    "hcl": ("config_file", "hcl nomad tf tfvars workflow"),
+    "html": ("document", "html htm xhtml"),
+    "java": ("program", "java"),
+    "javascript": ("program", "cjs js mjs jsx"),
+    "json": ("document", "json"),
+    "kotlin": ("source_file", "kt ktm kts"),
+    "lua": ("chunk", "lua"),
+    "markdown": ("document", "md markdown"),
+    "nix": ("source_code", "nix"),
+    "php": ("program", "php"),
+    "python": ("module", "py py3 pyi bzl bazel"),
+    "ruby": ("program", "rb rbw gemspec"),
+    "rust": ("source_file", "rs"),
+    "scala": ("compilation_unit", "scala sc sbt"),
+    "solidity": ("source_file", "sol"),
+    "swift": ("source_file", "swift"),
+    "tsx": ("program", "tsx"),
+    "typescript": ("program", "ts cts mts"),
+    "yaml": ("stream", "yaml yml"),
+    "zig": ("source_file", "zig"),
+}
+LANG = {ext: lang for lang, (_, formats) in PARSERS.items() for ext in formats.split()}

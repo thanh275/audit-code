@@ -1,87 +1,115 @@
 # English
 
-[Tiếng Việt](#tiếng-việt) · [Inventory](COMPONENTS.md) · [README](../README.md)
+[Tiếng Việt](#tiếng-việt) · [README](../README.md) · [Components](COMPONENTS.md)
 
-## Install from one ZIP
+## One download
 
-1. Download [v2.0.0](https://github.com/thanh275/audit-code/archive/refs/tags/v2.0.0.zip) on a connected device. Transfer the whole ZIP to the Mac. Keep the original for recovery. A copy of the skill folder alone lacks the runtime.
-2. Use an Apple Silicon Mac in native mode with macOS 14+ and at least 4 GB free. Extract the ZIP and open Terminal in the folder containing install-mac.sh. Verify that you trust the release. The installer checks SHA-256 against the included manifests. The package has no Apple Developer ID notarization. If blocked by local policy, stop and follow your administrator's guidance.
-3. Run the commands below as the current user. Installation uses system shell tools, bundled Python and Node, without Homebrew, Xcode, npm, pip, git, uv or an upstream clone. Existing installation paths stop the process. Keep any older installation separate. For a machine already using audit-code, try a separate macOS user first.
-
-```sh
-/bin/sh install-mac.sh
-AC="$HOME/.local/share/audit-code/2.0.0"
-"$AC/bin/audit-code" tools
-"$AC/runtime/python/bin/python3" -I -B "$AC/sources/restore.py"
-```
-
-The skill lives at `~/.agents/skills/audit-code`. The versioned installation contains programs, private state, a copy of the skill, a sample mcp.toml and all source packs. Keep this location fixed. The graph uses a short socket path at `~/.ac-ipc-110`. Nothing is registered on startup. No shell profile edits, hooks, login items or changes to existing MCP servers.
-
-## Local example
-
-Run in the same Terminal window. The temporary example has one Python file. The printed path points to a private HTML report.
+1. On a connected machine, download the [complete v3.0.0 ZIP](https://github.com/thanh275/audit-code/archive/refs/tags/v3.0.0.zip). Keep the ZIP if you want to reinstall without any remote source. Transfer it intact to a native Apple Silicon Mac on macOS 14 or later. Allow about 5 GB of free space for extraction and installation, plus room for your audit data.
+2. Extract all files together, including the split archives. Open Terminal at the root containing `install-mac.sh`. Use a trusted release. Checksums detect changes to that copy, they do not independently authenticate its origin.
+3. For both Codex and Hermes, run the commands below. Omit `--hermes` for Codex only. There is no Xcode version check, no brew, pip, npm, sudo or profile update.
 
 ```sh
-example=$(mktemp -d) && example=$(cd "$example" && pwd -P) || exit 1
-printf 'def total(a,b): return a+b\n' > "$example/main.py"
-run=$("$AC/bin/audit-code" start --root "$example" --choice 1B 2A 3A 4B 5A 6A 7B 8B) || exit 1
-"$AC/bin/audit-code" render --run "$run"
-"$AC/bin/audit-code" validate --run "$run"
+/bin/sh install-mac.sh --hermes
+AC="$HOME/.local/share/audit-code/3.0.0"
+CLI="$AC/bin/audit-code"
+"$CLI" doctor
+"$CLI" questions
 ```
 
-The inventory and report renderer work without a model. The 24 review entries stay NOT_RUN until evidence is provided. A compatible host and an available model are required for AI review. Hosted Codex needs its own connection. A fully disconnected AI workflow requires a separately provisioned local client and model.
+![Offline verification from a clean sample installation](offline.svg)
 
-## Register MCP servers
+The installer checks input hashes and the split runtime archives, creates a private staging directory, verifies and expands selected dependencies, then activates the requested clients. The Codex discovery directory is `~/.agents/skills/audit-code`. Hermes has a manual slash entry in `~/.hermes/skills/audit-code` and shares resources with Codex. Open a fresh client session if the client caches its skill list. Use `$audit-code` in Codex and `/audit-code` in Hermes. A compatible AI client and model are external. An online provider can still require a connection.
 
-Inspect `$AC/mcp.toml`. Merge only the desired entries into your client's configuration, resolving duplicate names and preserving existing settings. Restart the client. For Codex the user configuration is usually `~/.codex/config.toml`. Check that the client supports the tool allowlist before using Context Mode. Keep runtime and write actions subject to the project permissions. Use only synthetic or approved samples.
+### Existing installation
 
-- **audit_graph** starts Codebase Memory MCP with a private cache.
-- **audit_symbols** starts Serena in planning mode with local Pyright and TypeScript language servers. Other languages may need additional servers.
-- **audit_context** uses Context Mode for approved text indexing and search. The sample limits tools to index, search and statistics. Hooks are not installed.
-- **audit_browser** starts Playwright MCP with the bundled Chromium, its own sandbox and an isolated browser profile. Only use authorized test pages. Network isolation is a separate control.
+For the original V2 folders, use `/bin/sh install-mac.sh --hermes --upgrade`. The installer checks the previous client contents and leaves the 2.0.0 runtime, reports and client configuration in place. A custom folder stops activation. Review it before merging any changes. For an existing, verified 3.0.0 runtime, use `"$AC/runtime/python/bin/python3" -IB "$AC/clients.py" activate --hermes` to activate absent clients. Add `--upgrade` only for unchanged V2 client folders. The installer refuses to replace a 3.0.0 runtime. `--runtime-only` installs just the versioned runtime and packaged source, without activating clients.
 
-For web tests, use `"$AC/bin/node"` with a test script. Pass `executablePath: process.env.CHROME_PATH` and `chromiumSandbox: true` to chromium.launch. See [the example](../tests/offline_web.cjs). Other projects may need matching browser settings, their own dependencies or SDKs. A version check does not establish that any product was tested.
+### Offline use
 
-## Recover sources
-
-Run the following in a directory where audit-sources does not exist. Add `--only context-mode` to select one. No download is involved. Treat extracted projects as data pending review. Rebuilding optional tools may require additional packages.
+Set ROOT to the physical absolute path of an authorized project, outside the report directory. FULL is static. Use QUICK for an explicit sample. LOGIC, UI, COMPLETE and REPAIR use the permission and evidence workflow. See [scenario examples](../skills/audit-code/references/scenarios.md).
 
 ```sh
-"$AC/runtime/python/bin/python3" -I -B "$AC/sources/restore.py" --out audit-sources
+RUN=$("$CLI" start --root "$ROOT" --preset FULL)
+"$CLI" progress --run "$RUN" --lang en
+"$CLI" pending --run "$RUN"
+"$CLI" render --run "$RUN"
+"$CLI" validate --run "$RUN"
 ```
 
-## Coverage
+Review the evidence before `accept`. A partial audit can have valid report files. Output stays in `~/AI-DEV/02_DEV_TOOLKIT/audits/audit-code`. To resume, run `"$CLI" runs --root "$ROOT"` and check `status` and `resume` with the correct `--run`. Exit 3 requires a source comparison. Exit 4 indicates tests or acceptance still need attention. Do not rerun operations with external effects blindly.
 
-The [inventory](COMPONENTS.md) separates 4 servers, 18 additional runtime or library snapshots and 7 source-only entries. The latter include Superpowers and six of the original 14 candidates. MegaLinter needs linters or images, ClamAV needs a built engine and current signatures, malcontent needs a build and allowed rules, Maestro needs a mobile environment, Swift Snapshot Testing and Pact need project integration. SonarQube and Qlty were deferred. No Apple or Android SDKs, Docker installation, real project dependencies, antivirus updates, cloud accounts or AI weights are included.
+### Components and limits
 
-Run `/bin/sh tests/verify-mac.sh` from the repository for a disposable test. The installer and CLI tests run with network access denied. MCP tests allow local Unix sockets. Chromium uses a separate test because nesting its sandbox under sandbox-exec crashed the renderer. The browser checks open a blank tab, perform a click in an offline context and run axe-core. These tests do not certify Gatekeeper, a physical factory-reset Mac or every project.
+The CLI starts its own local MCP processes as needed. The bundled Serena launcher turns off upstream usage reporting for its own process. Registration is optional. Inspect `$AC/mcp.toml` before merging any entry into client settings. Preserve other servers and trust settings. A responding server alone proves only discovery. The [MCP guide](MCP.md) covers rebuilding the original pair. No rebuilding is needed for packaged executables.
+
+Verify all 37 archives locally or extract them in full to a **new** directory. Use `--only pytest` or another [component name](COMPONENTS.md) for one source. Keep extracted source outside the audited application.
+
+```sh
+"$AC/runtime/python/bin/python3" -IB "$AC/sources/restore.py"
+"$AC/runtime/python/bin/python3" -IB "$AC/sources/restore.py" --out audit-sources
+```
+
+![Selected source verification output](sources.svg)
+
+Seven optional snapshots are source-only. Maestro, ClamAV, malcontent, MegaLinter, pact-js, Superpowers and swift-snapshot-testing have no dedicated prebuilt runner here. Native SDKs, browser engines other than Chromium, compatible project dependencies, test devices, current signature databases, Docker and authorized staging services are separate requirements. Local Git history needs a local Git installation and repository objects. No offline mode can replace a live service with verified live behavior.
+
+### Removal and troubleshooting
+
+Run `/bin/sh uninstall-mac.sh` from this checkout for a preview. Add `--apply` to remove verified V3 client folders. Add `--runtime` as well to remove the verified managed runtime only if its state is untouched. Modified folders stay in place. Existing audits, prior versions and MCP settings are never removed. Review any manually registered entries before removing their runtime.
+
+If installation fails, check that the ZIP is complete, the paths are real directories and you are using native arm64. For missing runtimes or unavailable Mac isolation, record BLOCKED. Keep OS protections enabled. A Python 3.12+ host can invoke `python3.12 -IB skills/audit-code/scripts/audit.py` for the portable static workflow without installation.
 
 ## Tiếng Việt
 
-[English](#english) · [Danh mục](COMPONENTS.md#tiếng-việt)
+[English](#english) · [README](../README.md#tiếng-việt) · [Thành phần](COMPONENTS.md#tiếng-việt)
 
 ### Cài bằng một ZIP
 
-1. Tải [ZIP v2.0.0](https://github.com/thanh275/audit-code/archive/refs/tags/v2.0.0.zip) trên thiết bị có mạng rồi chuyển nguyên ZIP sang Mac Apple Silicon, macOS 14 trở lên. Dành tối thiểu 4 GB trống. Giữ ZIP để phục hồi. Nếu nhờ AI, yêu cầu tải cả ZIP, đọc hướng dẫn này và cài bằng install-mac.sh.
-2. Giải nén, mở Terminal ở thư mục chứa install-mac.sh rồi chạy [khối lệnh cài đặt](#install-from-one-zip). Dùng tài khoản thường, Terminal chạy native. Không cần Homebrew, Xcode, npm, pip, git, uv hoặc clone repo bên ngoài. Bộ cài so SHA-256 với danh mục đi kèm. Xác minh nguồn tải trước khi chạy. Gói chưa được Apple công chứng bằng Developer ID. Nếu macOS chặn, dừng và làm theo hướng dẫn quản trị máy.
-3. Bộ cài dừng nếu đã có bản cũ. Có thể thử bằng tài khoản macOS khác. Skill nằm ở `~/.agents/skills/audit-code`. Giữ nguyên thư mục `~/.local/share/audit-code/2.0.0` chứa bộ chạy, trạng thái riêng, skill, mẫu mcp.toml và kho nguồn. Codebase Memory dùng socket ở `~/.ac-ipc-110`. Bộ cài không tự đăng ký dịch vụ, chỉnh hồ sơ shell, cài hook hay thay MCP đang chạy.
-4. Chạy [ví dụ với dữ liệu giả](#local-example) trong cùng cửa sổ Terminal. CLI kiểm kê và xuất báo cáo khi không có AI. 24 mục giữ NOT_RUN cho tới khi có bằng chứng. Trò chuyện cần ứng dụng và mô hình. Codex dùng dịch vụ đám mây cần kết nối riêng. Muốn AI hoàn toàn ngoại tuyến cần có sẵn ứng dụng cùng mô hình cục bộ.
+1. Tải [ZIP đầy đủ v3.0.0](https://github.com/thanh275/audit-code/archive/refs/tags/v3.0.0.zip) khi có mạng. Giữ ZIP để có thể cài lại dù kho gốc biến mất. Chuyển nguyên ZIP đến Mac Apple Silicon chạy macOS 14 trở lên. Nên chừa khoảng 5 GB cho giải nén và cài đặt, thêm dung lượng kiểm tra dự án.
+2. Giải nén trọn bộ. Mở Terminal tại thư mục có `install-mac.sh`. Dùng bản phát hành tin cậy. Mã băm kiểm tra nội dung của bản tải, không tự xác thực danh tính nơi phát hành.
+3. Dùng lệnh dưới cho cả hai ứng dụng, bỏ `--hermes` nếu chỉ dùng Codex. Không cần một phiên bản Xcode cố định, Homebrew, pip, npm, sudo hoặc đổi cấu hình shell.
 
-### Đăng ký và sử dụng
+```sh
+/bin/sh install-mac.sh --hermes
+AC="$HOME/.local/share/audit-code/3.0.0"
+CLI="$AC/bin/audit-code"
+"$CLI" doctor
+"$CLI" questions
+```
 
-Kiểm tra `$AC/mcp.toml` rồi hợp nhất các mục cần thiết với cấu hình của ứng dụng, thường là `~/.codex/config.toml` cho Codex. Giữ mục cũ, tránh trùng tên rồi mở phiên mới. Kiểm tra ứng dụng có hỗ trợ giới hạn công cụ. Luôn tuân thủ quyền dự án.
+Bộ cài kiểm tra đầu vào và mã băm từng phần, giải nén trong thư mục riêng rồi kích hoạt. Codex đọc `~/.agents/skills/audit-code`. Hermes dùng lệnh riêng trong `~/.hermes/skills/audit-code` và dùng chung tài nguyên. Mở phiên mới nếu ứng dụng lưu danh sách cũ. Gọi `$audit-code` trong Codex hoặc `/audit-code` trong Hermes. Ứng dụng AI và mô hình do chủ máy cung cấp. Nhà cung cấp AI trực tuyến vẫn có thể cần mạng.
 
-- **audit_graph** dùng Codebase Memory với cache riêng.
-- **audit_symbols** dùng Serena cùng Pyright và TypeScript Language Server. Ngôn ngữ khác có thể cần máy chủ bổ sung.
-- **audit_context** dùng Context Mode để lập chỉ mục, tìm kiếm và thống kê nội dung đã duyệt. Không cài hook.
-- **audit_browser** dùng Playwright MCP với Chromium đi kèm, bật sandbox và hồ sơ riêng. Chỉ mở trang thử được phép. Kiểm soát mạng riêng.
+### Nâng cấp
 
-Khi thử web, chạy mã mẫu bằng `"$AC/bin/node"` và chỉ rõ đường dẫn CHROME_PATH như [ví dụ](../tests/offline_web.cjs). Dự án thực tế có thể cần cấu hình trình duyệt, bộ thư viện hoặc SDK riêng.
+Với V2 nguyên trạng, chạy `/bin/sh install-mac.sh --hermes --upgrade`. Giữ nguyên bộ chạy 2.0.0, báo cáo và cấu hình. Nếu có thay đổi riêng, bộ cài từ chối ghi đè. Nếu đã có runtime 3.0.0 được xác minh nhưng chưa có hai thư mục skill, chạy `"$AC/runtime/python/bin/python3" -IB "$AC/clients.py" activate --hermes`. Chỉ thêm `--upgrade` để thay V2 nguyên trạng. Không tự thay runtime 3.0.0. `--runtime-only` chỉ cài bộ chạy và nguồn vào thư mục phiên bản.
 
-### Khôi phục và giới hạn
+### Sử dụng và khôi phục
 
-Dùng [lệnh khôi phục](#recover-sources) trong thư mục chưa có audit-sources. Thêm `--only context-mode` nếu chỉ cần một gói. Không cần tải repo gốc. Xem xét mã trước khi chạy.
+Đặt ROOT là đường dẫn tuyệt đối thật của dự án được phép, tách khỏi thư mục báo cáo. FULL chỉ đọc tĩnh. QUICK lấy mẫu. LOGIC, UI, COMPLETE và REPAIR theo quy trình quyền và bằng chứng. Xem [ví dụ kịch bản](../skills/audit-code/references/scenarios.md).
 
-Bộ cài gồm 4 máy chủ, 18 gói kèm công cụ hoặc thư viện và 7 gói chỉ có nguồn. Nhóm cuối gồm Superpowers và 6 ứng viên. MegaLinter cần bộ lint hoặc image, ClamAV cần build và chữ ký mới, malcontent cần build và bộ quy tắc phù hợp, Maestro cần môi trường di động, Swift Snapshot Testing và Pact cần tích hợp theo dự án. SonarQube và Qlty đã hoãn trong kế hoạch. Không kèm SDK Apple/Android, Docker, phụ thuộc riêng của dự án, cập nhật chống mã độc, tài khoản hay trọng số AI.
+```sh
+RUN=$("$CLI" start --root "$ROOT" --preset FULL)
+"$CLI" progress --run "$RUN"
+"$CLI" pending --run "$RUN"
+"$CLI" render --run "$RUN"
+"$CLI" validate --run "$RUN"
+```
 
-Chạy `/bin/sh tests/verify-mac.sh` tại gốc để thử độc lập. Bộ cài và CLI bị chặn mạng. MCP được dùng socket nội bộ. Chromium giữ sandbox riêng và thử tách biệt vì khi lồng hai sandbox tiến trình hiển thị gặp lỗi. Đã thử tab trắng, thao tác bấm và axe-core trong ngữ cảnh web offline. Chưa kiểm tra Gatekeeper trên Mac vừa xuất xưởng hoặc mọi loại dự án.
+Đọc bằng chứng rồi mới dùng `accept`. Báo cáo có thể nguyên vẹn khi kiểm tra chưa đạt. Dữ liệu lưu trong `~/AI-DEV/02_DEV_TOOLKIT/audits/audit-code`. Tìm lại bằng `"$CLI" runs --root "$ROOT"`, xem `status` và `resume` đúng lượt. Mã 3 cần đối chiếu nguồn, mã 4 cần xem lại ca thử hoặc nghiệm thu. Không tự lặp thao tác có tác động bên ngoài.
+
+CLI tự gọi MCP cục bộ khi cần. Trình khởi động Serena trong bộ cài tắt gửi thống kê sử dụng cho riêng tiến trình đó. Không bắt buộc đăng ký MCP trong cấu hình ứng dụng. Chỉ hợp nhất mục mong muốn từ `$AC/mcp.toml` sau khi xem kỹ. Giữ các máy chủ và quyền khác. Bắt tay thành công chưa chứng minh chức năng. Hướng dẫn [MCP](MCP.md#tiếng-việt) mô tả dựng lại hai dự án ban đầu. Không cần dựng lại bộ chạy đã đóng gói.
+
+```sh
+"$AC/runtime/python/bin/python3" -IB "$AC/sources/restore.py"
+"$AC/runtime/python/bin/python3" -IB "$AC/sources/restore.py" --out audit-sources
+```
+
+Dùng thư mục đích mới ngoài ứng dụng đang kiểm tra. Thêm `--only pytest` hoặc tên khác trong [danh mục](COMPONENTS.md#tiếng-việt) để khôi phục một gói.
+
+Maestro, ClamAV, malcontent, MegaLinter, pact-js, Superpowers và swift-snapshot-testing chỉ có mã nguồn. SDK native, trình duyệt ngoài Chromium, phụ thuộc riêng của dự án, thiết bị, cơ sở dữ liệu nhận diện cập nhật, Docker và staging được phép là điều kiện riêng. Đọc lịch sử Git cần Git và đối tượng cục bộ. Mô phỏng không chứng minh hành vi trên dịch vụ thật.
+
+### Gỡ và xử lý lỗi
+
+Chạy `/bin/sh uninstall-mac.sh` để xem trước. Thêm `--apply` để gỡ các thư mục skill V3 đã xác minh. Thêm cả `--runtime` để gỡ bộ chạy còn nguyên trạng và chưa phát sinh dữ liệu riêng. Tệp đã sửa, lịch sử kiểm tra, bản cũ và cấu hình MCP được giữ. Rà soát mục MCP do chủ máy đăng ký trước khi gỡ bộ chạy.
+
+Nếu lỗi, kiểm tra ZIP đầy đủ, đường dẫn thật và tiến trình arm64. Khi thiếu môi trường hoặc cơ chế cô lập, ghi BLOCKED. Giữ bảo vệ hệ điều hành. Có thể gọi `python3.12 -IB skills/audit-code/scripts/audit.py` để dùng phần đọc tĩnh di động trên máy có Python 3.12 trở lên.
